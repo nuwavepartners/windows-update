@@ -14,6 +14,7 @@ The script will:
    for a user to run the upgrade manually.
 
 The upgrade is run quietly and will copy its logs to 'C:\Temp\UpgradeLog'.
+This script's own log is appended to '$env:TEMP\Upgrade-Windows11.log' (C:\Windows\Temp when run as SYSTEM).
 .PARAMETER UpgradeNow
 A switch parameter that, if present, causes the script to immediately execute the
 Windows 11 Installation Assistant in quiet mode.
@@ -44,7 +45,7 @@ the Windows 11 upgrade in quiet mode. This is useful for testing or on machines
 that are known to be compatible.
 .NOTES
 Author:         Chris Stone
-Version:        1.2.23
+Version:        1.3.0
 Dependencies:   This script requires the following functions to be defined in the same scope:
                 - Test-Win11Readiness
                 - Resolve-UrlFinalFileName
@@ -53,6 +54,7 @@ Signing:        This file previously carried an embedded Authenticode signature 
                 the script body invalidates that signature (PowerShell's signing model covers the
                 whole file), so the block was removed rather than left stale/HashMismatch. Re-sign
                 before distributing under an AllSigned/RemoteSigned execution policy that requires it.
+Changelog:      1.3.0 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 .LINK
 Based on the Microsoft HardwareReadiness script.
 #>
@@ -65,28 +67,36 @@ param(
 	[switch]$SkipESUCheck
 )
 
+$LogFile = Join-Path $env:TEMP 'Upgrade-Windows11.log'   # Appended each run. Empty string = no file.
+
 #region --- Helper Functions ---
 
+<#
+    Logging. Emits to the pipeline (Write-Output) so any RMM capture method
+    sees it, and appends to $LogFile when set. Because it writes to the
+    pipeline, its output becomes part of the caller's return value.
+    Never call this inside a function whose return value is used.
+#>
 function Write-Log {
 	param(
 		[Parameter(Mandatory = $true)]
 		[string]$Message,
 		[ValidateSet('VERBOSE', 'INFO', 'WARN', 'ERROR')]
-		[string]$Level = 'INFO',
-		[hashtable]$ColorMap = @{
-			VERBOSE = 'DarkGray'
-			INFO    = 'Green'
-			WARN    = 'Yellow'
-			ERROR   = 'Red'
-		}
+		[string]$Level = 'INFO'
 	)
-	$FormattedMessage = ('{0} [{1}] {2}' -f (Get-Date -Format 's'), $Level, $Message)
-
-	if ([Environment]::GetCommandLineArgs().Contains('-NonInteractive')) {
-		[Console]::WriteLine($FormattedMessage)
-	} else {
-		Write-Host $FormattedMessage -ForegroundColor $ColorMap[$Level]
+	$FormattedMessage = "$(Get-Date -Format 's') [$Level] $Message"
+	if ($LogFile) {
+		try {
+			$LogDir = Split-Path -Path $LogFile -Parent
+			if (-not (Test-Path -LiteralPath $LogDir)) {
+				New-Item -Path $LogDir -ItemType Directory -Force | Out-Null
+			}
+			Add-Content -LiteralPath $LogFile -Value $FormattedMessage -Encoding UTF8 -ErrorAction Stop
+		} catch {
+			# Log file is best effort; never fail the run over it.
+		}
 	}
+	Write-Output $FormattedMessage
 }
 
 

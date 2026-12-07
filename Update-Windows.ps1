@@ -1,9 +1,11 @@
 <#
 .NOTES
 	Author:			Chris Stone
-	Date-Modified:	2026-09-08 11:22:00
+	Date-Modified:	2026-12-07 09:36:11
+	Changelog:
+		2.2.0 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 .VERSION
-    2.1.1
+    2.2.0
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param (
@@ -18,25 +20,34 @@ param (
 	[int] $SkipRecentlyUpdated = 0
 )
 
+$LogFile = Join-Path $env:TEMP 'Update-Windows.log'   # Appended each run. Empty string = no file.
+
+<#
+    Logging. Emits to the pipeline (Write-Output) so any RMM capture method
+    sees it, and appends to $LogFile when set. Because it writes to the
+    pipeline, its output becomes part of the caller's return value.
+    Never call this inside a function whose return value is used.
+#>
 function Write-Log {
 	param(
 		[Parameter(Mandatory = $true)]
 		[string]$Message,
 		[ValidateSet('VERBOSE', 'INFO', 'WARN', 'ERROR')]
-		[string]$Level = 'INFO',
-		[hashtable]$ColorMap = @{
-			VERBOSE = 'DarkGray'
-			INFO    = 'Green'
-			WARN    = 'Yellow'
-			ERROR   = 'Red'
-		}
+		[string]$Level = 'INFO'
 	)
 	$FormattedMessage = "$(Get-Date -Format 's') [$Level] $Message"
-	if ([Environment]::GetCommandLineArgs().Contains('-NonInteractive')) {
-		[Console]::WriteLine($FormattedMessage)
-	} else {
-		Write-Host $FormattedMessage -ForegroundColor $ColorMap[$Level]
+	if ($LogFile) {
+		try {
+			$LogDir = Split-Path -Path $LogFile -Parent
+			if (-not (Test-Path -LiteralPath $LogDir)) {
+				New-Item -Path $LogDir -ItemType Directory -Force | Out-Null
+			}
+			Add-Content -LiteralPath $LogFile -Value $FormattedMessage -Encoding UTF8 -ErrorAction Stop
+		} catch {
+			# Log file is best effort; never fail the run over it.
+		}
 	}
+	Write-Output $FormattedMessage
 }
 
 # 1. Prerequisites

@@ -39,7 +39,10 @@
 
 .NOTES
     Author: Chris Stone
-    Version: 2.0.7
+    Version: 2.1.0
+
+    Changelog:
+    2.1.0 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 #>
 [CmdletBinding(DefaultParameterSetName = 'CustomCriteria', SupportsShouldProcess = $true)]
 param (
@@ -83,27 +86,36 @@ param (
 	[string[]] $UpdateId
 )
 
+$LogFile = Join-Path $env:TEMP 'Update-WindowsNative.log'   # Appended each run. Empty string = no file.
+
 #region Helper Functions
 
+<#
+    Logging. Emits to the pipeline (Write-Output) so any RMM capture method
+    sees it, and appends to $LogFile when set. Because it writes to the
+    pipeline, its output becomes part of the caller's return value.
+    Never call this inside a function whose return value is used.
+#>
 function Write-Log {
 	param(
 		[Parameter(Mandatory = $true)]
 		[string]$Message,
 		[ValidateSet('VERBOSE', 'INFO', 'WARN', 'ERROR')]
-		[string]$Level = 'INFO',
-		[hashtable]$ColorMap = @{
-			VERBOSE = 'DarkGray'
-			INFO    = 'Green'
-			WARN    = 'Yellow'
-			ERROR   = 'Red'
-		}
+		[string]$Level = 'INFO'
 	)
 	$FormattedMessage = "$(Get-Date -Format 's') [$Level] $Message"
-	if ([Environment]::GetCommandLineArgs().Contains('-NonInteractive')) {
-		[Console]::WriteLine($FormattedMessage)
-	} else {
-		Write-Host $FormattedMessage -ForegroundColor $ColorMap[$Level]
+	if ($LogFile) {
+		try {
+			$LogDir = Split-Path -Path $LogFile -Parent
+			if (-not (Test-Path -LiteralPath $LogDir)) {
+				New-Item -Path $LogDir -ItemType Directory -Force | Out-Null
+			}
+			Add-Content -LiteralPath $LogFile -Value $FormattedMessage -Encoding UTF8 -ErrorAction Stop
+		} catch {
+			# Log file is best effort; never fail the run over it.
+		}
 	}
+	Write-Output $FormattedMessage
 }
 
 function Get-WuaErrorMessage {
@@ -229,7 +241,6 @@ function Find-AvailableUpdate {
 	$MSUpdateSearcher = $null
 	$SearchResult = $null
 	try {
-		Write-Log -Message 'Searching for available updates...' -Level 'VERBOSE'
 		$MSUpdateSession = New-Object -ComObject 'Microsoft.Update.Session' -ErrorAction Stop
 		$MSUpdateSession.ClientApplicationID = 'Update-WindowsNative'
 		try {
@@ -244,7 +255,7 @@ function Find-AvailableUpdate {
 		return , $SearchResult.Updates
 	} catch {
 		$ErrorMessage = Get-WuaErrorMessage -Exception $_.Exception
-		Write-Log -Message ("Failed to search for updates. Error: $ErrorMessage") -Level 'ERROR'
+		Write-Log -Message ("Failed to search for updates. Error: $ErrorMessage") -Level 'ERROR' | Out-Host
 		return $null
 	} finally {
 		if ($SearchResult) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($SearchResult) | Out-Null }
@@ -267,7 +278,7 @@ function New-UpdateCollection {
 		return , $MSUpdateCollection
 	} catch {
 		$ErrorMessage = Get-WuaErrorMessage -Exception $_.Exception
-		Write-Log -Message ("Failed to create update collection. Error: $ErrorMessage") -Level 'ERROR'
+		Write-Log -Message ("Failed to create update collection. Error: $ErrorMessage") -Level 'ERROR' | Out-Host
 		return $null
 	}
 }
@@ -278,7 +289,6 @@ function Confirm-UpdateEula {
 		$UpdateCollection
 	)
 	try {
-		Write-Log -Message 'Accepting EULAs, if necessary...' -Level 'VERBOSE'
 		for ($i = 0; $i -lt $UpdateCollection.Count; $i++) {
 			$Update = $UpdateCollection.Item($i)
 			if ($null -ne $Update -and -not $Update.EulaAccepted) {
@@ -288,7 +298,7 @@ function Confirm-UpdateEula {
 		return $true
 	} catch {
 		$ErrorMessage = Get-WuaErrorMessage -Exception $_.Exception
-		Write-Log -Message ("Failed to accept EULA for an update. Error: $ErrorMessage") -Level 'ERROR'
+		Write-Log -Message ("Failed to accept EULA for an update. Error: $ErrorMessage") -Level 'ERROR' | Out-Host
 		return $false
 	}
 }
@@ -301,17 +311,15 @@ function Receive-UpdateDownload {
 	$MSUpdateSession = $null
 	$MSUpdateDownloader = $null
 	try {
-		Write-Log -Message 'Downloading selected updates...' -Level 'INFO'
 		$MSUpdateSession = New-Object -ComObject 'Microsoft.Update.Session' -ErrorAction Stop
 		$MSUpdateSession.ClientApplicationID = 'Update-WindowsNative'
 		$MSUpdateDownloader = $MSUpdateSession.CreateUpdateDownloader()
 		$MSUpdateDownloader.Updates = $UpdateCollection
 		$DownloadResult = $MSUpdateDownloader.Download()
-		Write-Log -Message ('Download result code: {0}' -f $DownloadResult.ResultCode) -Level 'VERBOSE'
 		return $DownloadResult
 	} catch {
 		$ErrorMessage = Get-WuaErrorMessage -Exception $_.Exception
-		Write-Log -Message ("Failed to download updates. Error: $ErrorMessage") -Level 'ERROR'
+		Write-Log -Message ("Failed to download updates. Error: $ErrorMessage") -Level 'ERROR' | Out-Host
 		return $null
 	} finally {
 		if ($MSUpdateDownloader) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($MSUpdateDownloader) | Out-Null }
@@ -327,7 +335,6 @@ function Install-UpdateCollection {
 	$MSUpdateSession = $null
 	$MSUpdateInstaller = $null
 	try {
-		Write-Log -Message 'Installing downloaded updates...' -Level 'INFO'
 		$MSUpdateSession = New-Object -ComObject 'Microsoft.Update.Session' -ErrorAction Stop
 		$MSUpdateSession.ClientApplicationID = 'Update-WindowsNative'
 		$MSUpdateInstaller = $MSUpdateSession.CreateUpdateInstaller()
@@ -335,7 +342,7 @@ function Install-UpdateCollection {
 		return $MSUpdateInstaller.Install()
 	} catch {
 		$ErrorMessage = Get-WuaErrorMessage -Exception $_.Exception
-		Write-Log -Message ("Failed to install updates. Error: $ErrorMessage") -Level 'ERROR'
+		Write-Log -Message ("Failed to install updates. Error: $ErrorMessage") -Level 'ERROR' | Out-Host
 		return $null
 	} finally {
 		if ($MSUpdateInstaller) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($MSUpdateInstaller) | Out-Null }
@@ -450,6 +457,7 @@ switch ($Action) {
 
 	'List' {
 		Write-Log -Message 'Listing available updates...' -Level 'INFO'
+		Write-Log -Message 'Searching for available updates...' -Level 'VERBOSE'
 		$Updates = Find-AvailableUpdate -Criteria $Criteria
 
 		if ($null -eq $Updates) { return }
@@ -466,6 +474,7 @@ switch ($Action) {
 		Write-Log -Message 'Starting update search...' -Level 'INFO'
 
 		# 1. Search for Updates
+		Write-Log -Message 'Searching for available updates...' -Level 'VERBOSE'
 		$Updates = Find-AvailableUpdate -Criteria $Criteria
 		if ($null -eq $Updates) { return }
 
@@ -482,14 +491,18 @@ switch ($Action) {
 		if ($null -eq $MSUpdateCollection) { return }
 
 		# 3. Accept EULAs
+		Write-Log -Message 'Accepting EULAs, if necessary...' -Level 'VERBOSE'
 		if (-not (Confirm-UpdateEula -UpdateCollection $MSUpdateCollection)) { return }
 
 		# 4. Download Updates
 		if (-not $PSCmdlet.ShouldProcess(('{0} update(s)' -f $MSUpdateCollection.Count), 'Download and install')) { return }
+		Write-Log -Message 'Downloading selected updates...' -Level 'INFO'
 		$DownloadResult = Receive-UpdateDownload -UpdateCollection $MSUpdateCollection
 		if ($null -eq $DownloadResult) { return }
+		Write-Log -Message ('Download result code: {0}' -f $DownloadResult.ResultCode) -Level 'VERBOSE'
 
 		# 5. Install Updates
+		Write-Log -Message 'Installing downloaded updates...' -Level 'INFO'
 		$InstallResult = Install-UpdateCollection -UpdateCollection $MSUpdateCollection
 		if ($null -eq $InstallResult) { return }
 

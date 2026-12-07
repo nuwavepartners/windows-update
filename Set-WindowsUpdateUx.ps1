@@ -25,9 +25,12 @@
 .NOTES
     Author:     Chris Stone
     Date:       2026-01-16
-    Version:    1.4.2
+    Version:    1.5.0
     Requires:   Administrative privileges (HKLM).
     PSVersion:  5.0+
+
+    Changelog:
+    1.5.0 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 #>
 
 [CmdletBinding(SupportsShouldProcess = $true)]
@@ -43,25 +46,32 @@ param (
 
 #region Helper Functions
 
+<#
+    Logging. Emits to the pipeline (Write-Output) so any RMM capture method
+    sees it, and appends to $LogFile when set. Because it writes to the
+    pipeline, its output becomes part of the caller's return value.
+    Never call this inside a function whose return value is used.
+#>
 function Write-Log {
 	param(
 		[Parameter(Mandatory = $true)]
 		[string]$Message,
 		[ValidateSet('VERBOSE', 'INFO', 'WARN', 'ERROR')]
-		[string]$Level = 'INFO',
-		[hashtable]$ColorMap = @{
-			VERBOSE = 'DarkGray'
-			INFO    = 'Green'
-			WARN    = 'Yellow'
-			ERROR   = 'Red'
-		}
+		[string]$Level = 'INFO'
 	)
 	$FormattedMessage = "$(Get-Date -Format 's') [$Level] $Message"
-	if ([Environment]::GetCommandLineArgs().Contains('-NonInteractive')) {
-		[Console]::WriteLine($FormattedMessage)
-	} else {
-		Write-Host $FormattedMessage -ForegroundColor $ColorMap[$Level]
+	if ($LogFile) {
+		try {
+			$LogDir = Split-Path -Path $LogFile -Parent
+			if (-not (Test-Path -LiteralPath $LogDir)) {
+				New-Item -Path $LogDir -ItemType Directory -Force | Out-Null
+			}
+			Add-Content -LiteralPath $LogFile -Value $FormattedMessage -Encoding UTF8 -ErrorAction Stop
+		} catch {
+			# Log file is best effort; never fail the run over it.
+		}
 	}
+	Write-Output $FormattedMessage
 }
 
 function Set-WuSettingsPageVisibility {
@@ -80,11 +90,11 @@ function Set-WuSettingsPageVisibility {
 
 	if (-not (Test-Path -Path $SettingsVisibilityPath)) {
 		if ($Mode -eq 'Show') {
-			Write-Log -Message "$SettingsVisibilityName key not found; nothing to restore." -Level 'VERBOSE'
+			Write-Log -Message "$SettingsVisibilityName key not found; nothing to restore." -Level 'VERBOSE' | Out-Host
 			return $false
 		}
 		if ($PSCmdlet.ShouldProcess($SettingsVisibilityPath, 'Create registry key')) {
-			Write-Log -Message "Key not found. Creating: $SettingsVisibilityPath" -Level 'VERBOSE'
+			Write-Log -Message "Key not found. Creating: $SettingsVisibilityPath" -Level 'VERBOSE' | Out-Host
 			New-Item -Path $SettingsVisibilityPath -ItemType Directory -Force -ErrorAction Stop | Out-Null
 		}
 	}
@@ -93,12 +103,12 @@ function Set-WuSettingsPageVisibility {
 
 	if ([string]::IsNullOrWhiteSpace($Existing)) {
 		if ($Mode -eq 'Show') {
-			Write-Log -Message "$SettingsVisibilityName not set; nothing to restore." -Level 'VERBOSE'
+			Write-Log -Message "$SettingsVisibilityName not set; nothing to restore." -Level 'VERBOSE' | Out-Host
 			return $false
 		}
 		$NewValue = 'hide:' + ($WuSettingsPages -join ';')
 		if ($PSCmdlet.ShouldProcess($SettingsVisibilityPath, "Set $SettingsVisibilityName to '$NewValue'")) {
-			Write-Log -Message "Setting $SettingsVisibilityName to '$NewValue'" -Level 'VERBOSE'
+			Write-Log -Message "Setting $SettingsVisibilityName to '$NewValue'" -Level 'VERBOSE' | Out-Host
 			Set-ItemProperty -Path $SettingsVisibilityPath -Name $SettingsVisibilityName -Value $NewValue -Type String -ErrorAction Stop
 			return $true
 		}
@@ -109,7 +119,7 @@ function Set-WuSettingsPageVisibility {
 		# Likely 'showonly:' mode (an allow-list) or an unrecognized format - safely merging either
 		# would require knowing what the value looked like before we ever touched it, which we don't
 		# track. Leave it alone rather than guess and risk corrupting someone else's policy.
-		Write-Log -Message "$SettingsVisibilityName is not in 'hide:' format ('$Existing'); leaving it untouched." -Level 'WARN'
+		Write-Log -Message "$SettingsVisibilityName is not in 'hide:' format ('$Existing'); leaving it untouched." -Level 'WARN' | Out-Host
 		return $false
 	}
 
@@ -125,7 +135,7 @@ function Set-WuSettingsPageVisibility {
 			}
 		}
 		if (-not $Changed) {
-			Write-Log -Message "$SettingsVisibilityName already hides all Windows Update pages." -Level 'VERBOSE'
+			Write-Log -Message "$SettingsVisibilityName already hides all Windows Update pages." -Level 'VERBOSE' | Out-Host
 			return $false
 		}
 	} else {
@@ -134,14 +144,14 @@ function Set-WuSettingsPageVisibility {
 			[void]$CurrentPages.Remove($Page)
 		}
 		if ($CurrentPages.Count -eq $CountBefore) {
-			Write-Log -Message "$SettingsVisibilityName does not currently hide any Windows Update pages." -Level 'VERBOSE'
+			Write-Log -Message "$SettingsVisibilityName does not currently hide any Windows Update pages." -Level 'VERBOSE' | Out-Host
 			return $false
 		}
 	}
 
 	if ($CurrentPages.Count -eq 0) {
 		if ($PSCmdlet.ShouldProcess($SettingsVisibilityPath, "Remove $SettingsVisibilityName (no pages left to hide)")) {
-			Write-Log -Message "Removing $SettingsVisibilityName (no pages left to hide)" -Level 'VERBOSE'
+			Write-Log -Message "Removing $SettingsVisibilityName (no pages left to hide)" -Level 'VERBOSE' | Out-Host
 			Remove-ItemProperty -Path $SettingsVisibilityPath -Name $SettingsVisibilityName -ErrorAction Stop
 			return $true
 		}
@@ -150,7 +160,7 @@ function Set-WuSettingsPageVisibility {
 
 	$NewValue = $Prefix + ($CurrentPages -join ';')
 	if ($PSCmdlet.ShouldProcess($SettingsVisibilityPath, "Set $SettingsVisibilityName to '$NewValue'")) {
-		Write-Log -Message "Setting $SettingsVisibilityName to '$NewValue'" -Level 'VERBOSE'
+		Write-Log -Message "Setting $SettingsVisibilityName to '$NewValue'" -Level 'VERBOSE' | Out-Host
 		Set-ItemProperty -Path $SettingsVisibilityPath -Name $SettingsVisibilityName -Value $NewValue -Type String -ErrorAction Stop
 		return $true
 	}
@@ -223,6 +233,7 @@ $WuSettingsPages = @(
 )
 $SettingsVisibilityPath = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer'
 $SettingsVisibilityName = 'SettingsPageVisibility'
+$LogFile = Join-Path $env:TEMP 'Set-WindowsUpdateUx.log'   # Appended each run. Empty string = no file.
 
 ################################## THE SCRIPT ##################################
 Write-Log -Message ('Script Started ').PadRight(80, '-') -Level 'INFO'

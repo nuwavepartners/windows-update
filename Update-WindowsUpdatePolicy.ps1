@@ -1,7 +1,9 @@
 <#
 .NOTES
 	Author:			Chris Stone <chris.stone@nuwavepartners.com>
-	Date-Modified:	2025-11-18 15:22:23
+	Date-Modified:	2026-12-07 09:36:11
+	Changelog:
+		2026-12-07 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 #>
 #Requires -Version 7
 
@@ -11,27 +13,36 @@ param (
 	[switch]$UpdateChangelog
 )
 
+$LogFile = Join-Path $env:TEMP 'Update-WindowsUpdatePolicy.log'   # Appended each run. Empty string = no file.
+
 ################################## FUNCTIONS ###################################
 
+<#
+    Logging. Emits to the pipeline (Write-Output) so any RMM capture method
+    sees it, and appends to $LogFile when set. Because it writes to the
+    pipeline, its output becomes part of the caller's return value.
+    Never call this inside a function whose return value is used.
+#>
 function Write-Log {
 	param(
 		[Parameter(Mandatory = $true)]
 		[string]$Message,
 		[ValidateSet('VERBOSE', 'INFO', 'WARN', 'ERROR')]
-		[string]$Level = 'INFO',
-		[hashtable]$ColorMap = @{
-			VERBOSE = 'DarkGray'
-			INFO    = 'Green'
-			WARN    = 'Yellow'
-			ERROR   = 'Red'
-		}
+		[string]$Level = 'INFO'
 	)
 	$FormattedMessage = "$(Get-Date -Format 's') [$Level] $Message"
-	if ([Environment]::GetCommandLineArgs().Contains('-NonInteractive')) {
-		[Console]::WriteLine($FormattedMessage)
-	} else {
-		Write-Host $FormattedMessage -ForegroundColor $ColorMap[$Level]
+	if ($LogFile) {
+		try {
+			$LogDir = Split-Path -Path $LogFile -Parent
+			if (-not (Test-Path -LiteralPath $LogDir)) {
+				New-Item -Path $LogDir -ItemType Directory -Force | Out-Null
+			}
+			Add-Content -LiteralPath $LogFile -Value $FormattedMessage -Encoding UTF8 -ErrorAction Stop
+		} catch {
+			# Log file is best effort; never fail the run over it.
+		}
 	}
+	Write-Output $FormattedMessage
 }
 
 function Get-WUCSearch {
@@ -43,7 +54,7 @@ function Get-WUCSearch {
 	try {
 		$SearchResults = (Invoke-WebRequest -Uri $Uri -Method Post -Body ('q={0}' -f $Query) -ErrorAction Stop).Links | Where-Object id -Like '*_link' | Select-Object -First $Limit
 	} catch {
-		Write-Log -Message ("Catalog search failed for query '{0}': {1}" -f $Query, $_.Exception.Message) -Level 'WARN'
+		Write-Log -Message ("Catalog search failed for query '{0}': {1}" -f $Query, $_.Exception.Message) -Level 'WARN' | Out-Host
 		return $null
 	}
 
@@ -71,12 +82,12 @@ function Get-WUCDownload {
 	try {
 		$DownloadResults = Invoke-WebRequest -Uri $Uri -Method "POST" -Body ('updateIDs=[{"updateID":"#"}]' -replace '#', $updateId) -ErrorAction Stop
 	} catch {
-		Write-Log -Message ("Catalog download lookup failed for update '{0}': {1}" -f $updateId, $_.Exception.Message) -Level 'WARN'
+		Write-Log -Message ("Catalog download lookup failed for update '{0}': {1}" -f $updateId, $_.Exception.Message) -Level 'WARN' | Out-Host
 		return $null
 	}
 	$Url = (($DownloadResults.Content -split '\r?\n').Trim() -match '^downloadInformation\[0\].files\[0\].url' -split ' ')[-1].Replace("'", "").Replace(";", "")
 	if ($Url -notmatch '^https?://') {
-		Write-Log -Message ("Catalog download URL extraction failed for update '{0}' - the Catalog page format may have changed." -f $updateId) -Level 'WARN'
+		Write-Log -Message ("Catalog download URL extraction failed for update '{0}' - the Catalog page format may have changed." -f $updateId) -Level 'WARN' | Out-Host
 		return $null
 	}
 	return $Url
