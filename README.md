@@ -11,6 +11,8 @@ A collection of scripts to make updating a computer more convenient.
 *   `Update-WindowsUpdatePolicy.ps1`: Generates the `Windows-UpdatePolicy.json` configuration file based on Microsoft Update Catalog data. Takes an optional `-SkipEoL` switch (defaults to `$true`) to bypass searching for updates for operating systems past their End of Life. Run with `-SkipEoL:$false` to force a search for all OS versions.
 *   `Upgrade-Windows11.ps1`: Downloads and executes the Windows 11 Upgrade Assistant. Optionally takes `-UpgradeNow` to execute the installer immediately, otherwise it places a shortcut on the desktop. It also accepts `-SkipReadinessCheck`, `-SkipSKUCheck`, and `-SkipESUCheck` switches to override upgrade blockers.
 
+*   `Debug-WindowsUpdateExpect.ps1`: Read-only diagnostic that reports how Windows Update is configured on a machine (edition/LTSC, end of servicing, services, policy, feature update blocks, hidden updates) and what it should be expected to do. Takes an optional `-SkipOnlineScan` switch.
+
 ## Typical Usage
 
 ### Install Updates via Policy
