@@ -1,5 +1,58 @@
 # Changelog
 
+## 2026-12-09
+
+### Microsoft Windows 10
+
+* 2026-12 Servicing Stack Update for Windows 10 Version 1607 for x64-based Systems (KB5134638)
+* 2026-12 Cumulative Update for Windows 10 Version 1607 for x64-based Systems (KB5134786)
+
+### Microsoft Windows 10
+
+* Microsoft .NET Framework 4.8 for Windows 10 Version 1803 for x64 (KB4486153)
+
+### Microsoft Windows 10
+
+* 2026-12 Cumulative Update for Windows 10 Version 1809 for x64-based Systems (KB5134640)
+
+### Microsoft Windows 10
+
+* 2026-12 Cumulative Update for Windows 10 Version 21H2 for x64-based Systems (KB5134642)
+
+### Microsoft Windows 10
+
+* 2026-12 Cumulative Update for Windows 10 Version 22H2 for x64-based Systems (KB5134642)
+
+### Microsoft Windows 11
+
+* 2026-12 Cumulative Update for Windows 11, version 24H2 for x64-based Systems (KB5135566) (26100.10248)
+
+### Microsoft Windows 11
+
+* 2026-12 Cumulative Update for Windows 11, version 25H2 for x64-based Systems (KB5135566) (26200.10248)
+
+### Microsoft Windows 11
+
+* 2026-12 Cumulative Update for Windows 11, version 26H1 for x64-based Systems (KB5135564) (28000.3779)
+
+### Microsoft Windows Server 2016
+
+* 2026-12 Servicing Stack Update for Windows Server 2016 for x64-based Systems (KB5134638)
+* 2026-12 Cumulative Update for Windows Server 2016 for x64-based Systems (KB5134786)
+
+### Microsoft Windows Server 2019
+
+* 2026-12 Cumulative Update for Windows Server 2019 for x64-based Systems (KB5134640)
+
+### Microsoft Windows Server 2022
+
+* 2026-12 Cumulative Update for Microsoft server operating system version 21H2 for x64-based Systems (KB5133464)
+
+### Microsoft Windows Server 2025
+
+* 2026-12 Cumulative Update for Microsoft server operating system version 24H2 for x64-based Systems (KB5134635) (26100.34029)
+
+
 ## 2026-11-18
 
 ### Microsoft Windows 10
