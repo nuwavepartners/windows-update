@@ -6,7 +6,8 @@ This file is for Internal Use only. It is used to generate the `Windows-UpdatePo
 
 ### `-SkipEoL <switch>`
 * Controls whether operating systems that have passed their End-of-Life date should have their updates dynamically retrieved from Microsoft Update Catalog.
-* By default (`$true`), the script skips End-of-Life checks on older systems and directly copies their previous known configuration from an existing `Windows-UpdatePolicy.json`.
+* By default (`$true`), the script skips End-of-Life checks on older systems and directly copies their previous known configuration from an existing `Windows-UpdatePolicy.json`. If the existing file has no updates for that OS, it is searched anyway.
+* End-of-Life dates come from endoflife.date: `windows.json` for client releases and `windows-server.json` for entries whose `Caption` contains "Server". Both are published in the policy file, as `WindowsEoL` and `WindowsServerEoL`.
 * Running with `-SkipEoL:$false` will force the script to search the Microsoft Update Catalog for updates for ALL operating systems, ignoring their support lifecycle.
 
 ### `-UpdateChangelog <switch>`

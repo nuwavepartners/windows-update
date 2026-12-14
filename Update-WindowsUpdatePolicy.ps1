@@ -3,6 +3,7 @@
 	Author:			Chris Stone <chris.stone@nuwavepartners.com>
 	Date-Modified:	2026-12-14 12:00:00
 	Changelog:
+		2026-12-14 - Server releases use the Windows Server End of Life data (published in the policy as WindowsServerEoL). An End of Life OS with no updates in the existing policy is searched instead of copied.
 		2026-12-14 - Fixed .NET Framework Cumulative Update search (never matched); now emits one update per .NET 4.x version, tagged with NetFramework. Warn when an expected search returns nothing.
 		2026-12-07 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 #>
@@ -157,6 +158,9 @@ $OSs = Get-Content -Path $MappingPath | ConvertFrom-Json
 Write-Log -Message 'Loading Windows End of Life' -Level 'INFO'
 $EoLURI = 'https://endoflife.date/api/windows.json'
 $EoL = Invoke-RestMethod -Uri $EoLURI -ErrorAction Stop
+# Server releases have their own lifecycle; client and server can share a build (e.g. 10.0.14393) with different dates
+$ServerEoLURI = 'https://endoflife.date/api/windows-server.json'
+$ServerEoL = Invoke-RestMethod -Uri $ServerEoLURI -ErrorAction Stop
 
 # Define Update Search Specifications using embedded JSON
 $WUSpec = @'
@@ -203,29 +207,34 @@ foreach ($OS in $OSs) {
 
 	# Check End of Life status before searching for updates
 	# endoflife.date can return non-date 'eol' values (e.g. $false for rolling releases); skip those rather than crash the cast
-	$EoLInfo = $EoL | Where-Object { $_.latest -eq $OS.Version } | ForEach-Object {
+	$OSEoL = if ($OS.Caption -match 'Server') { $ServerEoL } else { $EoL }
+	$EoLInfo = $OSEoL | Where-Object { $_.latest -eq $OS.Version } | ForEach-Object {
 		$EoLDate = [datetime]::MinValue
 		if ([datetime]::TryParse([string]$_.eol, [ref]$EoLDate)) {
 			[pscustomobject]@{ EoLDate = $EoLDate }
 		}
 	} | Sort-Object -Property EoLDate -Descending | Select-Object -First 1
 	$IsEoL = ($null -ne $EoLInfo) -and ($EoLInfo.EoLDate -lt (Get-Date).AddDays(-30))
-	if ($SkipEoL -and $IsEoL) {
+	$ExistingOSUpdates = @()
+	if ($SkipEoL -and $IsEoL -and $null -ne $ExistingPolicy) {
+		# Caption is compared too: client and server releases can share a Version
+		$ExistingOSUpdates = @(($ExistingPolicy.WindowsUpdate | Where-Object { $_.OS.Version -eq $OS.Version -and $_.OS.Caption -eq $OS.Caption }).Updates | Where-Object { $null -ne $_ })
+	}
+	if ($SkipEoL -and $IsEoL -and $ExistingOSUpdates.Count) {
 		Write-Log -Message ("{0} past End of Life ({1}). Copying from existing policy." -f $OS.WUName, $EoLInfo.EoLDate.ToString('yyyy-MM-dd')) -Level 'WARN'
-
-		$ExistingOSUpdates = $null
-		if ($null -ne $ExistingPolicy) {
-			$ExistingOSUpdates = ($ExistingPolicy.WindowsUpdate | Where-Object { $_.OS.Version -eq $OS.Version }).Updates
-		}
 
 		$WUs += @{
 			OS      = @{
 				Caption = $OS.Caption;
 				Version = $OS.Version
 			}
-			Updates = if ($null -ne $ExistingOSUpdates) { $ExistingOSUpdates } else { @() }
+			Updates = $ExistingOSUpdates
 		}
 		continue
+	}
+	if ($SkipEoL -and $IsEoL) {
+		# Nothing to copy (new mapping entry, or an earlier search came back empty), so search once
+		Write-Log -Message ("{0} past End of Life ({1}), but the existing policy has no updates for it. Searching." -f $OS.WUName, $EoLInfo.EoLDate.ToString('yyyy-MM-dd')) -Level 'WARN'
 	}
 
 	Write-Log -Message ("Finding updates for {0}" -f $OS.WUName) -Level 'INFO'
@@ -275,8 +284,9 @@ $Out = @{
 	_meta         = @{
 		Date_Modified = (((Get-Date).ToUniversalTime() | Get-Date -f 's') + 'Z')
 	};
-	WindowsUpdate = $WUs;
-	WindowsEoL    = $EoL
+	WindowsUpdate    = $WUs;
+	WindowsEoL       = $EoL;
+	WindowsServerEoL = $ServerEoL
 }
 
 $Out | ConvertTo-Json -Depth 9 -AsArray | Set-Content -Path $PolicyPath -Encoding utf8
