@@ -3,10 +3,11 @@
 	Author:			Chris Stone
 	Date-Modified:	2026-12-14 12:00:00
 	Changelog:
+		2.3.1 - End of Life check on servers uses the policy's WindowsServerEoL data instead of the client data.
 		2.3.0 - Policy updates tagged with NetFramework are only applied when they match the installed .NET Framework 4.x version.
 		2.2.0 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 .VERSION
-    2.3.0
+    2.3.1
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param (
@@ -137,8 +138,10 @@ Write-Log -Message ('WUS: {0} updates installed, Most recent {1}' -f $ThisWUS.Co
 $ThisNetFx = Get-NetFrameworkVersion
 Write-Log -Message ('.NET Framework: {0}' -f $(if ($null -ne $ThisNetFx) { $ThisNetFx } else { 'Not detected (older than 4.6)' })) -Level 'VERBOSE'
 
-if ($Conf.WindowsEoL) {
-	$Conf.WindowsEoL | Where-Object { $ThisOS.Version -match $_.latest } | ForEach-Object {
+# Servers have their own lifecycle data; a build shared with a client release (e.g. 10.0.14393) has different dates
+$EoLData = if ($ThisOS.ProductType -eq 1) { $Conf.WindowsEoL } else { $Conf.WindowsServerEoL }
+if ($EoLData) {
+	$EoLData | Where-Object { $ThisOS.Version -match $_.latest } | ForEach-Object {
 		if ($_.eol -lt (Get-Date)) {
 			Write-Log -Message 'This Operating System is End of Life and may be insecure.' -Level 'WARN'
 		} else {
