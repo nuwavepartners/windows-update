@@ -1,5 +1,791 @@
 [
   {
+    "WindowsUpdate": [
+      {
+        "Updates": [
+          {
+            "Title": "2025-10 Servicing Stack Update for Windows 10 Version 1507 for x64-based Systems (KB5066587)",
+            "UpdateID": "2b5014d7-68dd-4ff8-9823-3c90e4f485fb",
+            "KBArticleID": "KB5066587",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2025/10/windows10.0-kb5066587-x64_3b8f34e54db81e02c66f22fffa6c9cadc553611b.msu"
+          },
+          {
+            "Title": "2025-10 Cumulative Update for Windows 10 Version 1507 for x64-based Systems (KB5066837)",
+            "UpdateID": "a9d4eba2-c458-4a07-a0c6-4690f70f2678",
+            "KBArticleID": "KB5066837",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2025/10/windows10.0-kb5066837-x64_8850aa27c06aee37ca18242bf43c4586c8ce8704.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.10240"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2018-04 Cumulative Update for Windows 10 Version 1511 for x64-based Systems (KB4093109)",
+            "UpdateID": "98ac416f-e0b8-4ced-9de8-d229b75b4d7a",
+            "KBArticleID": "KB4093109",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2018/03/windows10.0-kb4093109-x64_23878b35ac2f25483092cd28fb75b5c75b5d4ae1.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.10586"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-12 Servicing Stack Update for Windows 10 Version 1607 for x64-based Systems (KB5134638)",
+            "UpdateID": "06a4ec28-9236-491e-a6f2-0183d6bdf169",
+            "KBArticleID": "KB5134638",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5134638-x64_1c509c9ac726c349e6699e40467cd1f30cb6568d.msu"
+          },
+          {
+            "Title": "2026-12 Cumulative Update for Windows 10 Version 1607 for x64-based Systems (KB5143581)",
+            "UpdateID": "92d57017-82d3-4fce-89f9-b23d7370992c",
+            "KBArticleID": "KB5143581",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/12/windows10.0-kb5143581-x64_a44a2f58c9a7b0d1d7a623987553c969d24fec47.msu"
+          },
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1607 and Windows Server 2016 for x64 (KB4486129)",
+            "UpdateID": "a95db49d-342f-412b-8ef7-c8b1aff6ad05",
+            "KBArticleID": "KB4486129",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486129-x64_0b61d9a03db731562e0a0b49383342a4d8cbe36a.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2026-12 Cumulative Update for .NET Framework 4.8 for Windows 10 Version 1607 for x64 (KB5137295)",
+            "UpdateID": "b2721612-b78b-47b2-8db5-a7dd4c76d161",
+            "KBArticleID": "KB5137295",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137295-x64-ndp48_eb1ccfedc79b8ab6da4e1084f3139ee6e71c2205.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.14393"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2021-03 Cumulative Update for Windows 10 Version 1703 for x64-based Systems (KB5000812)",
+            "UpdateID": "34499bfa-c4b2-4fc3-81ae-c5773af66875",
+            "KBArticleID": "KB5000812",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2021/03/windows10.0-kb5000812-x64_40fa4a2bc24183c18efa21dd13056c6711a988d4.msu"
+          },
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1703 for x64 (KB4486129)",
+            "UpdateID": "94a49466-d72f-40e5-949c-c3f7bf2f2295",
+            "KBArticleID": "KB4486129",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486129-x64_0b61d9a03db731562e0a0b49383342a4d8cbe36a.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2021-02 Cumulative Update for .NET Framework 4.8 for Windows 10 Version 1703 for x64 (KB4601052)",
+            "UpdateID": "5542dc5a-227e-4a19-a58d-7009d52a5f81",
+            "KBArticleID": "KB4601052",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2021/01/windows10.0-kb4601052-x64-ndp48_f21cd247824487099ce240ada724aa29e3cbf6c9.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.15063"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2020-10 Cumulative Update for Windows 10 Version 1709 for x64-based Systems (KB4580328)",
+            "UpdateID": "f01aa891-eec2-4390-9974-dc226f4d6bf4",
+            "KBArticleID": "KB4580328",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2020/10/windows10.0-kb4580328-x64_b0565c3b26e77c3ce230a19121e30dccfb756235.msu"
+          },
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1709 (KB4486153)",
+            "UpdateID": "abd48545-bcf4-44b1-9dd5-6d9cd7ebcbee",
+            "KBArticleID": "KB4486153",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486153-x86_de1c8a0152b298f88ff42dc9114eabfa61d5e957.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2020-10 Cumulative Update for .NET Framework 4.8 for Windows 10 Version 1709 for x64 (KB4578971)",
+            "UpdateID": "77d2f6b9-54b3-4491-92c1-133e7cfc799d",
+            "KBArticleID": "KB4578971",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2020/10/windows10.0-kb4578971-x64-ndp48_1bd9e5ed7b87267585a6c6979150a82abf7cdde2.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.16299"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2021-05 Cumulative Update for Windows 10 Version 1803 for x64-based Systems (KB5003174)",
+            "UpdateID": "eba97f44-1871-4538-8fef-fc147baca298",
+            "KBArticleID": "KB5003174",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2021/05/windows10.0-kb5003174-x64_54fb6b8349dbaf6d5a9fff96c1cfe5f3663bf660.msu"
+          },
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1803 (KB4486153)",
+            "UpdateID": "3f888c77-5e40-46f8-9677-d148afdcb232",
+            "KBArticleID": "KB4486153",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486153-x86_de1c8a0152b298f88ff42dc9114eabfa61d5e957.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2021-05 Cumulative Update for .NET Framework 4.8 for Windows 10 Version 1803 for x64 (KB5001842)",
+            "UpdateID": "8702ace9-100c-4235-bfc7-7e706fec58b1",
+            "KBArticleID": "KB5001842",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/updt/2021/04/windows10.0-kb5001842-x64-ndp48_a0c5ebc50ea4473684c495fcb02fa8d7af61b3df.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.17134"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-12 Cumulative Update for Windows 10 Version 1809 for x64-based Systems (KB5143582)",
+            "UpdateID": "8665c9a2-c77f-4766-a156-7a1dbe6cbd9a",
+            "KBArticleID": "KB5143582",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5143582-x64_a3fdd1b89a3ac5080ad6cf1168696b93db34c5fc.msu"
+          },
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1809 and Windows Server 2019 for x64 (KB4486153)",
+            "UpdateID": "6b34ac14-4b34-4d0a-a640-1133e9e5baa7",
+            "KBArticleID": "KB4486153",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486153-x64_43ee33b302bfdba470542a128a9ee0b58faa5412.msu"
+          },
+          {
+            "NetFramework": "4.7.2",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.7.2 for Windows 10 Version 1809 for x64 (KB5137290)",
+            "UpdateID": "7b6d454e-c4c4-4e31-8c9e-91e811f93467",
+            "KBArticleID": "KB5137290",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137290-x64_b2bf6dc14335be77b22e703848812954a6cdca6c.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 1809 for x64 (KB5137289)",
+            "UpdateID": "ebfdf6f9-a3f9-42c7-b7c4-8e729582ee2b",
+            "KBArticleID": "KB5137289",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137289-x64-ndp48_5d3b4f017d57280abb45c0854871a2cf447a75b4.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.17763"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2020-12 Cumulative Update for Windows 10 Version 1903 for x64-based Systems (KB4592449)",
+            "UpdateID": "639cae64-91b2-444e-9810-50ef1637c7e2",
+            "KBArticleID": "KB4592449",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2020/12/windows10.0-kb4592449-x64_aa193efa8432018464d6173c497ce3de71a581e2.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2020-11 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 1903 for x64 (KB4580980)",
+            "UpdateID": "3273e6f1-6532-4473-ba22-4d656cbb74ae",
+            "KBArticleID": "KB4580980",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/updt/2020/10/windows10.0-kb4580980-x64-ndp48_cc3c6bced8c5238bd7767f5abf419d5a3a1847fa.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.18362"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2022-01 Cumulative Update for Windows 10 Version 1909 for x64-based Systems (KB5010792)",
+            "UpdateID": "d8bb0228-075e-4258-868d-1d4d008ebd6c",
+            "KBArticleID": "KB5010792",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/updt/2022/01/windows10.0-kb5010792-x64_0137657193d0d56be086f4bf134098c3d5dc8efa.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2022-05 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 1909 for x64 (KB5013627)",
+            "UpdateID": "f76d50ca-63da-463a-a99d-86e4126425d3",
+            "KBArticleID": "KB5013627",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2022/04/windows10.0-kb5013627-x64-ndp48_270d8666191d4965eb13883cd19c9e8c91ee5a90.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.18363"
+        }
+      },
+      {
+        "Updates": [],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.19041"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2023-05 Cumulative Update for Windows 10 Version 20H2 for x64-based Systems (KB5026361)",
+            "UpdateID": "30587323-eed8-4a09-b3a9-0d3324c382c5",
+            "KBArticleID": "KB5026361",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2023/05/windows10.0-kb5026361-x64_961f439d6b20735f067af766e1813936bf76cb94.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2023-02 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 20H2 for x64 (KB5022502)",
+            "UpdateID": "7d2c9de9-ce00-43e0-8b04-e4ba88693b36",
+            "KBArticleID": "KB5022502",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2022/12/windows10.0-kb5022502-x64-ndp48_1c8db95b6897031eb6bbd7ab33e9a217bcf07012.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2023-02 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 10 Version 20H2 for x64 (KB5022498)",
+            "UpdateID": "952cdc59-1dc3-4f40-8b9b-4431c95ad14f",
+            "KBArticleID": "KB5022498",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2023/03/windows10.0-kb5022498-x64-ndp481_c1aab0d4db956163b55ef96eca37af8ad05b102e.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.19042"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2022-12 Cumulative Update for Windows 10 Version 21H1 for x64-based Systems (KB5021233)",
+            "UpdateID": "f39116ae-d925-4d35-b3f7-191f3382e4b0",
+            "KBArticleID": "KB5021233",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2022/12/windows10.0-kb5021233-x64_00bbf75a829a2cb4f37e4a2b876ea9503acfaf4d.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2022-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 10 Version 21H1 for x64 (KB5020881)",
+            "UpdateID": "5e6d1707-0f4d-44ba-bfa5-04373e51084e",
+            "KBArticleID": "KB5020881",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2022/12/windows10.0-kb5020881-x64-ndp481_6f6447528c9634510aa1bc83b8f9003bc5bb6ab6.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2022-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 21H1 for x64 (KB5020872)",
+            "UpdateID": "5c3c04a5-32d3-415f-aea0-b3dae2bdadbe",
+            "KBArticleID": "KB5020872",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2022/11/windows10.0-kb5020872-x64-ndp48_bb5ae5e053bff6c04f6ea938fee416ddaf92e14e.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.19043"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-12 Cumulative Update for Windows 10 Version 21H2 for x64-based Systems (KB5143583)",
+            "UpdateID": "e7a1d0b2-6b31-42a2-b510-ed82ef5c141b",
+            "KBArticleID": "KB5143583",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5143583-x64_aa262933f1ea5287f2819bf875dfdf54c2647301.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 21H2 for x64 (KB5137288)",
+            "UpdateID": "5b96e76b-2f11-4b95-9b62-2d87437697c8",
+            "KBArticleID": "KB5137288",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137288-x64-ndp48_f5f423db3fcce3985ba509bb82f489bbfbcee03b.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 10 Version 21H2 for x64 (KB5137285)",
+            "UpdateID": "68f2a800-c001-4b59-8504-991dcfa3761b",
+            "KBArticleID": "KB5137285",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137285-x64-ndp481_ec424eeaad54167700c09cf52e3b9eda1311eb41.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.19044"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-12 Cumulative Update for Windows 10 Version 22H2 for x64-based Systems (KB5143583)",
+            "UpdateID": "de28e479-3857-4d92-9d23-b18b19bc5636",
+            "KBArticleID": "KB5143583",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5143583-x64_aa262933f1ea5287f2819bf875dfdf54c2647301.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 22H2 for x64 (KB5137288)",
+            "UpdateID": "2d7f7af2-430e-488a-b0fd-6803c108107f",
+            "KBArticleID": "KB5137288",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137288-x64-ndp48_f5f423db3fcce3985ba509bb82f489bbfbcee03b.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 10 Version 22H2 for x64 (KB5137285)",
+            "UpdateID": "b3e8b335-510a-4cc2-82f7-6c47cc81a63b",
+            "KBArticleID": "KB5137285",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137285-x64-ndp481_ec424eeaad54167700c09cf52e3b9eda1311eb41.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 10",
+          "Version": "10.0.19045"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2024-10 Cumulative Update for Windows 11 for x64-based Systems (KB5044280)",
+            "UpdateID": "3f26da43-d0b4-4d82-9223-068bfa0958a7",
+            "KBArticleID": "KB5044280",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2024/10/windows10.0-kb5044280-x64_1ae3e328b1e44c196c57b4989d71f7919e0131c5.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2024-10 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 11 for x64 (KB5044032)",
+            "UpdateID": "b811c078-25e6-4ad3-9a77-15e1488bc66e",
+            "KBArticleID": "KB5044032",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2024/09/windows11.0-kb5044032-x64-ndp481_e97041288e681a773dfbeb4f4481a09c1abb6b7d.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2024-10 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 11 for x64 (KB5044023)",
+            "UpdateID": "562e7afe-0fdc-48ae-993e-6100979f279f",
+            "KBArticleID": "KB5044023",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2024/09/windows10.0-kb5044023-x64-ndp48_ef825b987e0a0c97d960baf9c4c6feb6bc84da47.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 11",
+          "Version": "10.0.22000"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2025-10 Cumulative Update for Windows 11 Version 22H2 for x64-based Systems (KB5066793)",
+            "UpdateID": "7d2bf0a7-9f97-4717-b7fc-68b53ec65cfa",
+            "KBArticleID": "KB5066793",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/7a3fc5e6-826c-47a3-918f-82e6dd585929/public/windows11.0-kb5066793-x64_c2161f7373f0c06757ff5abdb607f2399d86d466.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2025-10 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 11, version 22H2 for x64 (KB5066133)",
+            "UpdateID": "9d487b46-07fb-41d1-bb91-b4870eab87b1",
+            "KBArticleID": "KB5066133",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/6718b458-7f33-4b5b-b1a9-58d91c0d9414/public/windows11.0-kb5066133-x64-ndp481_4dd0fbfc976c5ef5b9492ab42895e8b56310f430.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 11",
+          "Version": "10.0.22621"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-11 Cumulative Update for Windows 11, version 23H2 for x64-based Systems (KB5136483)",
+            "UpdateID": "8bf5d3af-b6ce-481b-8939-11bbb3b5fad7",
+            "KBArticleID": "KB5136483",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/2c9f6072-741f-458b-9656-ce6cbc1ea071/public/windows11.0-kb5136483-x64_ba42710f193f68ab43a4647e96edff6c1bab9e98.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2026-10 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 11, version 23H2 for x64 (KB5127692)",
+            "UpdateID": "cb4dc715-1732-4504-94cb-55d7a2e0da35",
+            "KBArticleID": "KB5127692",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/7975e95d-2cd3-4091-96a9-a9650f725766/public/windows11.0-kb5127692-x64-ndp481_c8f38afceaa8bb906249ea88e6a1200049572fd3.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 11",
+          "Version": "10.0.22631"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-12 Cumulative Update for Windows 11, version 24H2 for x64-based Systems (KB5143899) (26100.10253)",
+            "UpdateID": "4b9b2937-49de-4b47-9842-356d9aa1ee50",
+            "KBArticleID": "KB5143899",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/01a78cb4-e56f-4092-9632-dad8486b88ee/public/windows11.0-kb5143899-x64_d866c29a70d6675bcaee067dc5e21d20e05c889e.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 11, version 24H2 for x64 (KB5137282)",
+            "UpdateID": "4b78c0df-0515-4d04-b15b-4409d01d30fc",
+            "KBArticleID": "KB5137282",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/940be41d-b818-4d89-8567-4d27a94b54c4/public/windows11.0-kb5137282-x64-ndp481_bbcebf76a7279994641423104869a95bfff81be6.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 11",
+          "Version": "10.0.26100"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-12 Cumulative Update for Windows 11, version 25H2 for x64-based Systems (KB5143899) (26200.10253)",
+            "UpdateID": "a43a726b-dfc5-4389-b4cb-2c655dda20af",
+            "KBArticleID": "KB5143899",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/d8b7f92b-bd35-4b4c-96e5-46ce984b31e0/public/windows11.0-kb5043080-x64_953449672073f8fb99badb4cc6d5d7849b9c83e8.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 11, version 25H2 for x64 (KB5137282)",
+            "UpdateID": "15d98d23-a0e9-40fb-b661-aab10c5e2255",
+            "KBArticleID": "KB5137282",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/940be41d-b818-4d89-8567-4d27a94b54c4/public/windows11.0-kb5137282-x64-ndp481_bbcebf76a7279994641423104869a95bfff81be6.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 11",
+          "Version": "10.0.26200"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-12 Cumulative Update for Windows 11, version 26H1 for x64-based Systems (KB5143901) (28000.3784)",
+            "UpdateID": "8832a53e-2f6a-4f7b-9694-c8d33ad14e5f",
+            "KBArticleID": "KB5143901",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/105d376d-a93a-446f-b0bd-16957959d72d/public/windows11.0-kb5143901-x64_946187b81f51a4fc779565840e388f6801b8184c.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 11, version 26H1 for x64 (KB5137297)",
+            "UpdateID": "3dedfac4-b06c-4a9d-8286-07763a8a4c3b",
+            "KBArticleID": "KB5137297",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/5ac98e57-2fa4-4ef2-a4f8-cd077bff35c3/public/windows11.0-kb5137297-x64-ndp481_c80237d04a5b3b1dd9ca6b962f0ce8dbe9594d82.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 11",
+          "Version": "10.0.28000"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-12 Servicing Stack Update for Windows Server 2016 for x64-based Systems (KB5134638)",
+            "UpdateID": "a8f37aa9-52d2-42f2-b5e6-401183c9ad6f",
+            "KBArticleID": "KB5134638",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5134638-x64_1c509c9ac726c349e6699e40467cd1f30cb6568d.msu"
+          },
+          {
+            "Title": "2026-12 Cumulative Update for Windows Server 2016 for x64-based Systems (KB5143581)",
+            "UpdateID": "4f10afd9-b74f-4bf2-a41c-bba78b7188f6",
+            "KBArticleID": "KB5143581",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/12/windows10.0-kb5143581-x64_a44a2f58c9a7b0d1d7a623987553c969d24fec47.msu"
+          },
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1607 and Windows Server 2016 for x64 (KB4486129)",
+            "UpdateID": "a95db49d-342f-412b-8ef7-c8b1aff6ad05",
+            "KBArticleID": "KB4486129",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486129-x64_0b61d9a03db731562e0a0b49383342a4d8cbe36a.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2026-12 Cumulative Update for .NET Framework 4.8 for Windows Server 2016 for x64 (KB5137295)",
+            "UpdateID": "23240461-c89f-4587-b8dd-dd23ea5eefb1",
+            "KBArticleID": "KB5137295",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137295-x64-ndp48_eb1ccfedc79b8ab6da4e1084f3139ee6e71c2205.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows Server 2016",
+          "Version": "10.0.14393"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-12 Cumulative Update for Windows Server 2019 for x64-based Systems (KB5143582)",
+            "UpdateID": "2d034742-616e-4b29-a796-d9df05571ffc",
+            "KBArticleID": "KB5143582",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5143582-x64_a3fdd1b89a3ac5080ad6cf1168696b93db34c5fc.msu"
+          },
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1809 and Windows Server 2019 for x64 (KB4486153)",
+            "UpdateID": "6b34ac14-4b34-4d0a-a640-1133e9e5baa7",
+            "KBArticleID": "KB4486153",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486153-x64_43ee33b302bfdba470542a128a9ee0b58faa5412.msu"
+          },
+          {
+            "NetFramework": "4.7.2",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.7.2 for Windows Server 2019 for x64 (KB5137290)",
+            "UpdateID": "5391bf79-d52b-4d5b-8fe7-237c7a31d59d",
+            "KBArticleID": "KB5137290",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137290-x64_b2bf6dc14335be77b22e703848812954a6cdca6c.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows Server 2019 for x64 (KB5137289)",
+            "UpdateID": "1a4b7697-bbf5-493e-941e-d6b778e0c7bf",
+            "KBArticleID": "KB5137289",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137289-x64-ndp48_5d3b4f017d57280abb45c0854871a2cf447a75b4.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows Server 2019",
+          "Version": "10.0.17763"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-12 Cumulative Update for Microsoft server operating system version 21H2 for x64-based Systems (KB5143584)",
+            "UpdateID": "ea3a07d7-bf65-446d-a279-853c8a95f403",
+            "KBArticleID": "KB5143584",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5143584-x64_435762a5ca9b4dacca31e05e72690ae41b3b19c0.msu"
+          },
+          {
+            "NetFramework": "4.8",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Microsoft server operating system version 21H2 for x64 (KB5137287)",
+            "UpdateID": "8d997c41-e732-4fd2-b566-57f18fd3bb81",
+            "KBArticleID": "KB5137287",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137287-x64-ndp48_f158b8233dc919e1e05eee762672afcd5d8b2904.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Microsoft server operating system version 21H2 for x64 (KB5137284)",
+            "UpdateID": "f17d32aa-0ff9-4868-8696-0f198c28f5eb",
+            "KBArticleID": "KB5137284",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5137284-x64-ndp481_5c0042077c156198fe75e13ab56d5e8fdb854723.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows Server 2022",
+          "Version": "10.0.20348"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-05 Cumulative Update for Microsoft server operating system version 23H2 for x64-based Systems (KB5087541)",
+            "UpdateID": "0cd83157-88c4-42ec-8473-1ca3be0e8345",
+            "KBArticleID": "KB5087541",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/ba643ed9-3524-4e27-a43f-14279d339e2e/public/windows11.0-kb5087541-x64_854120caa89cf431a9a152b788484ef10023c59d.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2026-05 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Microsoft server operating system, version 23H2 for x64 (KB5087052)",
+            "UpdateID": "1e60716b-013f-4c3d-a046-1250566d63fc",
+            "KBArticleID": "KB5087052",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/04/windows11.0-kb5087052-x64-ndp481_a7de4041046285c47895cecaa9f0b3132898f398.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows Server 2022",
+          "Version": "10.0.25398"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-12 Cumulative Update for Microsoft server operating system version 24H2 for x64-based Systems (KB5143580) (26100.34034)",
+            "UpdateID": "816c90aa-8479-4090-a723-118af930a5aa",
+            "KBArticleID": "KB5143580",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/d8b7f92b-bd35-4b4c-96e5-46ce984b31e0/public/windows11.0-kb5043080-x64_953449672073f8fb99badb4cc6d5d7849b9c83e8.msu"
+          },
+          {
+            "NetFramework": "4.8.1",
+            "Title": "2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Microsoft server operating system version 24H2 for x64 (KB5137282)",
+            "UpdateID": "dfefe672-6a73-4e11-8009-f99974edf6eb",
+            "KBArticleID": "KB5137282",
+            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/940be41d-b818-4d89-8567-4d27a94b54c4/public/windows11.0-kb5137282-x64-ndp481_bbcebf76a7279994641423104869a95bfff81be6.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows Server 2025",
+          "Version": "10.0.26100"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-10 Servicing Stack Update for Windows Server 2012 R2 for x64-based Systems (KB5127356)",
+            "UpdateID": "63f4f3ee-1b6d-4245-acca-ae50d17d2f9f",
+            "KBArticleID": "KB5127356",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/10/windows8.1-kb5127356-x64_1a80feffb6534ad2dff34cdda4e118a7cd387fa3.msu"
+          },
+          {
+            "Title": "2026-10 Security Monthly Quality Rollup for Windows Server 2012 R2 for x64-based Systems (KB5126836)",
+            "UpdateID": "7f479c57-cf7b-4beb-b6c9-635173e3a729",
+            "KBArticleID": "KB5126836",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/10/windows8.1-kb5126836-x64_8b26b788117d713ccabf03c0a4598fbce398a566.msu"
+          },
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows Server 2012 R2 for x64 (KB4486105)",
+            "UpdateID": "d1fe2427-174b-4b7b-ba04-69aa90060d12",
+            "KBArticleID": "KB4486105",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2019/12/windows8.1-kb4486105-x64_1cba02a8aec5034da82cb2dca744648bc4a4eaef.msu"
+          },
+          {
+            "Title": "Update for Windows Server 2012 R2 (KB3191564)",
+            "UpdateID": "bd319740-3655-4eb1-bb6e-e23a7f45dcd4",
+            "KBArticleID": "KB3191564",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/updt/2017/03/windowsblue-kb3191564-x64_91d95a0ca035587d4c1babe491f51e06a1529843.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows Server 2012 R2",
+          "Version": "6.3.9600"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2022-10 Servicing Stack Update for Windows 8.1 for x64-based Systems (KB5018922)",
+            "UpdateID": "ab1275ca-75ca-4974-8a3b-ee576e54ea24",
+            "KBArticleID": "KB5018922",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2022/10/windows8.1-kb5018922-x64_3aa7832b7586e11304f8fee5e09b6829b32d1833.msu"
+          },
+          {
+            "Title": "2023-01 Security Monthly Quality Rollup for Windows 8.1 for x64-based Systems (KB5022352)",
+            "UpdateID": "553e68b1-ea2e-4124-a1da-e0f9978418c7",
+            "KBArticleID": "KB5022352",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2023/01/windows8.1-kb5022352-x64_d625561eda52f6d1f768dc444b817af0650ce81f.msu"
+          },
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows 8.1 for x64 (KB4486105)",
+            "UpdateID": "a9c1befd-7deb-4b38-a08a-c56958e54341",
+            "KBArticleID": "KB4486105",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2019/12/windows8.1-kb4486105-x64_1cba02a8aec5034da82cb2dca744648bc4a4eaef.msu"
+          },
+          {
+            "Title": "Update for Windows 8.1 (KB3191564)",
+            "UpdateID": "fb5a333d-f817-411d-88e3-e6a559e77088",
+            "KBArticleID": "KB3191564",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/updt/2017/03/windowsblue-kb3191564-x86_821ec3c54602311f44caa4831859eac6f1dd0350.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 8.1",
+          "Version": "6.3.9600"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2026-10 Servicing Stack Update for Windows Server 2012 for x64-based Systems (KB5127357)",
+            "UpdateID": "0fabb18b-27d6-4d87-9d4a-1b9980eb19f6",
+            "KBArticleID": "KB5127357",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/10/windows8-rt-kb5127357-x64_3d6dba522a958c025a93cfa273287ad055833cef.msu"
+          },
+          {
+            "Title": "2026-10 Security Monthly Quality Rollup for Windows Server 2012 for x64-based Systems (KB5126835)",
+            "UpdateID": "0b56a4ee-0151-4350-98e5-a9bd46a5ec2b",
+            "KBArticleID": "KB5126835",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/10/windows8-rt-kb5126835-x64_2e3bd1bfe924bd5e942ca0db9686fd344611a522.msu"
+          },
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows Server 2012 R2 for x64 (KB4486105)",
+            "UpdateID": "d1fe2427-174b-4b7b-ba04-69aa90060d12",
+            "KBArticleID": "KB4486105",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2019/12/windows8.1-kb4486105-x64_1cba02a8aec5034da82cb2dca744648bc4a4eaef.msu"
+          },
+          {
+            "Title": "Update for Windows Server 2012 R2 (KB3191564)",
+            "UpdateID": "bd319740-3655-4eb1-bb6e-e23a7f45dcd4",
+            "KBArticleID": "KB3191564",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/updt/2017/03/windowsblue-kb3191564-x64_91d95a0ca035587d4c1babe491f51e06a1529843.msu"
+          },
+          {
+            "Title": "Update for Windows Server 2012 (KB3191565)",
+            "UpdateID": "dd23462d-1196-4d50-a255-c109e6fb4139",
+            "KBArticleID": "KB3191565",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/updt/2017/03/windows8-rt-kb3191565-x64_b346e79d308af9105de0f5842d462d4f9dbc7f5a.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows Server 2012",
+          "Version": "6.2.9200"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows Embedded 8 Standard for x64 (KB4486081)",
+            "UpdateID": "4f969474-0319-475c-a0b0-e92c6035e42b",
+            "KBArticleID": "KB4486081",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/updt/2017/05/windows8-rt-kb4019990-x64_a77f4e3e1f2d47205824763e7121bb11979c2716.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 8",
+          "Version": "6.2.9200"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2025-11 Servicing Stack Update for Windows Server 2008 R2 for x64-based Systems (KB5071810)",
+            "UpdateID": "a7758d4d-4811-4c1d-b8e5-e1fa903cea6d",
+            "KBArticleID": "KB5071810",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2025/11/windows6.1-kb5071810-x64_a357d0303f3f9016e142cd1a4ac7579440f7c328.msu"
+          },
+          {
+            "Title": "2026-01 Security Monthly Quality Rollup for Windows Server 2008 R2 for x64-based Systems (KB5073695)",
+            "UpdateID": "ea734313-a55f-4571-aca2-2c9e93b7685f",
+            "KBArticleID": "KB5073695",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/01/windows6.1-kb5073695-x64_443453044a10fa075790bd7f2acc6e112bfe0bbb.msu"
+          },
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows Server 2008 R2 for x64 (KB4503548)",
+            "UpdateID": "6b472058-2645-4e95-9235-6c89e6305c95",
+            "KBArticleID": "KB4503548",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/updt/2017/05/windows6.1-kb4019990-x64_35cc310e81ef23439ba0ec1f11d7b71dd34adfe5.msu"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows Server 2008 R2",
+          "Version": "6.1.7601"
+        }
+      },
+      {
+        "Updates": [
+          {
+            "Title": "2022-09 Servicing Stack Update for Windows 7 for x64-based Systems (KB5017397)",
+            "UpdateID": "6c442b81-f915-4ac7-ae07-8a892a23c80f",
+            "KBArticleID": "KB5017397",
+            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2022/09/windows6.1-kb5017397-x64_2a9999bd20cb964869c59bb16841a76e14030a29.msu"
+          },
+          {
+            "Title": "2023-01 Security Monthly Quality Rollup for Windows 7 for x64-based Systems (KB5022338)",
+            "UpdateID": "0835612e-2975-4660-b61d-e5ecf8cb5391",
+            "KBArticleID": "KB5022338",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2023/01/windows6.1-kb5022338-x64_75d100c03bcaee4b62d08004cc382337ed09d327.msu"
+          },
+          {
+            "Title": "Microsoft .NET Framework 4.8 for Windows 7 for x64 (KB4503548)",
+            "UpdateID": "2437a1a6-c72c-4e62-81bc-46de945cc0ab",
+            "KBArticleID": "KB4503548",
+            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2020/01/ndp48-kb4503575-x64_6c25d7b9595000a2575fd1596e70341234df7bfe.exe"
+          }
+        ],
+        "OS": {
+          "Caption": "Microsoft Windows 7",
+          "Version": "6.1.7601"
+        }
+      }
+    ],
+    "_meta": {
+      "Date_Modified": "2026-12-14T18:03:06Z"
+    },
     "WindowsEoL": [
       {
         "cycle": "11-26h2-e",
@@ -186,7 +972,7 @@
         "latest": "10.0.19044",
         "link": "https://learn.microsoft.com/windows/release-health/release-information#enterprise-and-iot-enterprise-ltsbltsc-editions",
         "support": "2027-01-12",
-        "extendedSupport": "2030-01-12"
+        "extendedSupport": "2030-01-08"
       },
       {
         "cycle": "10-21h2-e",
@@ -417,7 +1203,7 @@
         "latest": "10.0.14393",
         "link": "https://learn.microsoft.com/windows/release-health/supported-versions-windows-client#enterprise-and-iot-enterprise-ltsbltsc-editions",
         "support": "2021-10-12",
-        "extendedSupport": "2029-10-13"
+        "extendedSupport": "2029-10-09"
       },
       {
         "cycle": "10-1607-e",
@@ -539,582 +1325,6 @@
         "lts": false,
         "support": "2009-04-14",
         "extendedSupport": false
-      }
-    ],
-    "_meta": {
-      "Date_Modified": "2026-12-09T00:21:04Z"
-    },
-    "WindowsUpdate": [
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.10240"
-        },
-        "Updates": [
-          {
-            "UpdateID": "2b5014d7-68dd-4ff8-9823-3c90e4f485fb",
-            "KBArticleID": "KB5066587",
-            "Title": "2025-10 Servicing Stack Update for Windows 10 Version 1507 for x64-based Systems (KB5066587)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2025/10/windows10.0-kb5066587-x64_3b8f34e54db81e02c66f22fffa6c9cadc553611b.msu"
-          },
-          {
-            "UpdateID": "a9d4eba2-c458-4a07-a0c6-4690f70f2678",
-            "KBArticleID": "KB5066837",
-            "Title": "2025-10 Cumulative Update for Windows 10 Version 1507 for x64-based Systems (KB5066837)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2025/10/windows10.0-kb5066837-x64_8850aa27c06aee37ca18242bf43c4586c8ce8704.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.10586"
-        },
-        "Updates": [
-          {
-            "UpdateID": "98ac416f-e0b8-4ced-9de8-d229b75b4d7a",
-            "KBArticleID": "KB4093109",
-            "Title": "2018-04 Cumulative Update for Windows 10 Version 1511 for x64-based Systems (KB4093109)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2018/03/windows10.0-kb4093109-x64_23878b35ac2f25483092cd28fb75b5c75b5d4ae1.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.14393"
-        },
-        "Updates": [
-          {
-            "UpdateID": "06a4ec28-9236-491e-a6f2-0183d6bdf169",
-            "KBArticleID": "KB5134638",
-            "Title": "2026-12 Servicing Stack Update for Windows 10 Version 1607 for x64-based Systems (KB5134638)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5134638-x64_1c509c9ac726c349e6699e40467cd1f30cb6568d.msu"
-          },
-          {
-            "UpdateID": "1f766f25-02c7-4169-afa6-6a02aecebba5",
-            "KBArticleID": "KB5134786",
-            "Title": "2026-12 Cumulative Update for Windows 10 Version 1607 for x64-based Systems (KB5134786)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/12/windows10.0-kb5134786-x64_1498fc079b1f3c70dc69653c435792a33b606c28.msu"
-          },
-          {
-            "UpdateID": "a95db49d-342f-412b-8ef7-c8b1aff6ad05",
-            "KBArticleID": "KB4486129",
-            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1607 and Windows Server 2016 for x64 (KB4486129)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486129-x64_0b61d9a03db731562e0a0b49383342a4d8cbe36a.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.15063"
-        },
-        "Updates": [
-          {
-            "UpdateID": "34499bfa-c4b2-4fc3-81ae-c5773af66875",
-            "KBArticleID": "KB5000812",
-            "Title": "2021-03 Cumulative Update for Windows 10 Version 1703 for x64-based Systems (KB5000812)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2021/03/windows10.0-kb5000812-x64_40fa4a2bc24183c18efa21dd13056c6711a988d4.msu"
-          },
-          {
-            "UpdateID": "94a49466-d72f-40e5-949c-c3f7bf2f2295",
-            "KBArticleID": "KB4486129",
-            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1703 for x64 (KB4486129)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486129-x64_0b61d9a03db731562e0a0b49383342a4d8cbe36a.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.16299"
-        },
-        "Updates": [
-          {
-            "UpdateID": "f01aa891-eec2-4390-9974-dc226f4d6bf4",
-            "KBArticleID": "KB4580328",
-            "Title": "2020-10 Cumulative Update for Windows 10 Version 1709 for x64-based Systems (KB4580328)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2020/10/windows10.0-kb4580328-x64_b0565c3b26e77c3ce230a19121e30dccfb756235.msu"
-          },
-          {
-            "UpdateID": "abd48545-bcf4-44b1-9dd5-6d9cd7ebcbee",
-            "KBArticleID": "KB4486153",
-            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1709 (KB4486153)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486153-x86_de1c8a0152b298f88ff42dc9114eabfa61d5e957.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.17134"
-        },
-        "Updates": [
-          {
-            "UpdateID": "eba97f44-1871-4538-8fef-fc147baca298",
-            "KBArticleID": "KB5003174",
-            "Title": "2021-05 Cumulative Update for Windows 10 Version 1803 for x64-based Systems (KB5003174)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2021/05/windows10.0-kb5003174-x64_54fb6b8349dbaf6d5a9fff96c1cfe5f3663bf660.msu"
-          },
-          {
-            "UpdateID": "629066da-52fb-4036-9331-d29925d30d04",
-            "KBArticleID": "KB4486153",
-            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1803 for x64 (KB4486153)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486153-x64_43ee33b302bfdba470542a128a9ee0b58faa5412.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.17763"
-        },
-        "Updates": [
-          {
-            "UpdateID": "6a1d5345-7029-43f3-b30b-2c7b37caa415",
-            "KBArticleID": "KB5134640",
-            "Title": "2026-12 Cumulative Update for Windows 10 Version 1809 for x64-based Systems (KB5134640)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5134640-x64_9d1428622b27678313a588b26212f593d05aa4da.msu"
-          },
-          {
-            "UpdateID": "6b34ac14-4b34-4d0a-a640-1133e9e5baa7",
-            "KBArticleID": "KB4486153",
-            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1809 and Windows Server 2019 for x64 (KB4486153)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486153-x64_43ee33b302bfdba470542a128a9ee0b58faa5412.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.18362"
-        },
-        "Updates": [
-          {
-            "UpdateID": "639cae64-91b2-444e-9810-50ef1637c7e2",
-            "KBArticleID": "KB4592449",
-            "Title": "2020-12 Cumulative Update for Windows 10 Version 1903 for x64-based Systems (KB4592449)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2020/12/windows10.0-kb4592449-x64_aa193efa8432018464d6173c497ce3de71a581e2.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.18363"
-        },
-        "Updates": [
-          {
-            "UpdateID": "d8bb0228-075e-4258-868d-1d4d008ebd6c",
-            "KBArticleID": "KB5010792",
-            "Title": "2022-01 Cumulative Update for Windows 10 Version 1909 for x64-based Systems (KB5010792)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/updt/2022/01/windows10.0-kb5010792-x64_0137657193d0d56be086f4bf134098c3d5dc8efa.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.19041"
-        },
-        "Updates": []
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.19042"
-        },
-        "Updates": [
-          {
-            "UpdateID": "30587323-eed8-4a09-b3a9-0d3324c382c5",
-            "KBArticleID": "KB5026361",
-            "Title": "2023-05 Cumulative Update for Windows 10 Version 20H2 for x64-based Systems (KB5026361)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2023/05/windows10.0-kb5026361-x64_961f439d6b20735f067af766e1813936bf76cb94.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.19043"
-        },
-        "Updates": [
-          {
-            "UpdateID": "f39116ae-d925-4d35-b3f7-191f3382e4b0",
-            "KBArticleID": "KB5021233",
-            "Title": "2022-12 Cumulative Update for Windows 10 Version 21H1 for x64-based Systems (KB5021233)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2022/12/windows10.0-kb5021233-x64_00bbf75a829a2cb4f37e4a2b876ea9503acfaf4d.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.19044"
-        },
-        "Updates": [
-          {
-            "UpdateID": "b577a1aa-4b1b-43fe-8720-575b9e50a740",
-            "KBArticleID": "KB5134642",
-            "Title": "2026-12 Cumulative Update for Windows 10 Version 21H2 for x64-based Systems (KB5134642)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5134642-x64_6db0d55d12c3460bb9f51d4fa5a3417c2f7e8309.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 10",
-          "Version": "10.0.19045"
-        },
-        "Updates": [
-          {
-            "UpdateID": "844b0ca1-ace9-4519-bf0f-5174bd13c5bf",
-            "KBArticleID": "KB5134642",
-            "Title": "2026-12 Cumulative Update for Windows 10 Version 22H2 for x64-based Systems (KB5134642)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5134642-x64_6db0d55d12c3460bb9f51d4fa5a3417c2f7e8309.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 11",
-          "Version": "10.0.22000"
-        },
-        "Updates": [
-          {
-            "UpdateID": "3f26da43-d0b4-4d82-9223-068bfa0958a7",
-            "KBArticleID": "KB5044280",
-            "Title": "2024-10 Cumulative Update for Windows 11 for x64-based Systems (KB5044280)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2024/10/windows10.0-kb5044280-x64_1ae3e328b1e44c196c57b4989d71f7919e0131c5.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 11",
-          "Version": "10.0.22621"
-        },
-        "Updates": [
-          {
-            "UpdateID": "7d2bf0a7-9f97-4717-b7fc-68b53ec65cfa",
-            "KBArticleID": "KB5066793",
-            "Title": "2025-10 Cumulative Update for Windows 11 Version 22H2 for x64-based Systems (KB5066793)",
-            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/7a3fc5e6-826c-47a3-918f-82e6dd585929/public/windows11.0-kb5066793-x64_c2161f7373f0c06757ff5abdb607f2399d86d466.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 11",
-          "Version": "10.0.22631"
-        },
-        "Updates": [
-          {
-            "UpdateID": "8bf5d3af-b6ce-481b-8939-11bbb3b5fad7",
-            "KBArticleID": "KB5136483",
-            "Title": "2026-11 Cumulative Update for Windows 11, version 23H2 for x64-based Systems (KB5136483)",
-            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/2c9f6072-741f-458b-9656-ce6cbc1ea071/public/windows11.0-kb5136483-x64_ba42710f193f68ab43a4647e96edff6c1bab9e98.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 11",
-          "Version": "10.0.26100"
-        },
-        "Updates": [
-          {
-            "UpdateID": "d27a231f-e9e9-435a-bf22-c9d3d94bef29",
-            "KBArticleID": "KB5135566",
-            "Title": "2026-12 Cumulative Update for Windows 11, version 24H2 for x64-based Systems (KB5135566) (26100.10248)",
-            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/d8b7f92b-bd35-4b4c-96e5-46ce984b31e0/public/windows11.0-kb5043080-x64_953449672073f8fb99badb4cc6d5d7849b9c83e8.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 11",
-          "Version": "10.0.26200"
-        },
-        "Updates": [
-          {
-            "UpdateID": "04f502d1-806f-46cf-89ed-66adc4e6adeb",
-            "KBArticleID": "KB5135566",
-            "Title": "2026-12 Cumulative Update for Windows 11, version 25H2 for x64-based Systems (KB5135566) (26200.10248)",
-            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/bc04a60a-d5af-48ed-92e6-6b6192fa7869/public/windows11.0-kb5135566-x64_3252a3d27b5f97cc344b68f79473bc2e82cac65d.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 11",
-          "Version": "10.0.28000"
-        },
-        "Updates": [
-          {
-            "UpdateID": "8ed6d735-7c38-4d82-8c30-99cd463b1a05",
-            "KBArticleID": "KB5135564",
-            "Title": "2026-12 Cumulative Update for Windows 11, version 26H1 for x64-based Systems (KB5135564) (28000.3779)",
-            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/4f16bceb-35a6-4816-9f77-4d99a3d5825e/public/windows11.0-kb5135564-x64_6f10e71cd7402b4c8550b359c95557a3bd2cc213.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows Server 2016",
-          "Version": "10.0.14393"
-        },
-        "Updates": [
-          {
-            "UpdateID": "a8f37aa9-52d2-42f2-b5e6-401183c9ad6f",
-            "KBArticleID": "KB5134638",
-            "Title": "2026-12 Servicing Stack Update for Windows Server 2016 for x64-based Systems (KB5134638)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5134638-x64_1c509c9ac726c349e6699e40467cd1f30cb6568d.msu"
-          },
-          {
-            "UpdateID": "19968cda-e765-40c3-97a3-65ae50a8f064",
-            "KBArticleID": "KB5134786",
-            "Title": "2026-12 Cumulative Update for Windows Server 2016 for x64-based Systems (KB5134786)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/12/windows10.0-kb5134786-x64_1498fc079b1f3c70dc69653c435792a33b606c28.msu"
-          },
-          {
-            "UpdateID": "a95db49d-342f-412b-8ef7-c8b1aff6ad05",
-            "KBArticleID": "KB4486129",
-            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1607 and Windows Server 2016 for x64 (KB4486129)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486129-x64_0b61d9a03db731562e0a0b49383342a4d8cbe36a.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows Server 2019",
-          "Version": "10.0.17763"
-        },
-        "Updates": [
-          {
-            "UpdateID": "fe9c6f9d-3ab4-4f98-ad52-9b625e998366",
-            "KBArticleID": "KB5134640",
-            "Title": "2026-12 Cumulative Update for Windows Server 2019 for x64-based Systems (KB5134640)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2026/12/windows10.0-kb5134640-x64_9d1428622b27678313a588b26212f593d05aa4da.msu"
-          },
-          {
-            "UpdateID": "6b34ac14-4b34-4d0a-a640-1133e9e5baa7",
-            "KBArticleID": "KB4486153",
-            "Title": "Microsoft .NET Framework 4.8 for Windows 10 Version 1809 and Windows Server 2019 for x64 (KB4486153)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2020/01/windows10.0-kb4486153-x64_43ee33b302bfdba470542a128a9ee0b58faa5412.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows Server 2022",
-          "Version": "10.0.20348"
-        },
-        "Updates": [
-          {
-            "UpdateID": "6ae4b940-bb1d-4b58-b93d-401cbb39af61",
-            "KBArticleID": "KB5133464",
-            "Title": "2026-12 Cumulative Update for Microsoft server operating system version 21H2 for x64-based Systems (KB5133464)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/12/windows10.0-kb5133464-x64_03280fdd4419915e875b858fd85926b3b376d546.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows Server 2022",
-          "Version": "10.0.25398"
-        },
-        "Updates": [
-          {
-            "UpdateID": "0cd83157-88c4-42ec-8473-1ca3be0e8345",
-            "KBArticleID": "KB5087541",
-            "Title": "2026-05 Cumulative Update for Microsoft server operating system version 23H2 for x64-based Systems (KB5087541)",
-            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/ba643ed9-3524-4e27-a43f-14279d339e2e/public/windows11.0-kb5087541-x64_854120caa89cf431a9a152b788484ef10023c59d.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows Server 2025",
-          "Version": "10.0.26100"
-        },
-        "Updates": [
-          {
-            "UpdateID": "139d7c1d-e2f0-4538-8297-7a87c441bbb7",
-            "KBArticleID": "KB5134635",
-            "Title": "2026-12 Cumulative Update for Microsoft server operating system version 24H2 for x64-based Systems (KB5134635) (26100.34029)",
-            "Source": "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/d8b7f92b-bd35-4b4c-96e5-46ce984b31e0/public/windows11.0-kb5043080-x64_953449672073f8fb99badb4cc6d5d7849b9c83e8.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows Server 2012 R2",
-          "Version": "6.3.9600"
-        },
-        "Updates": [
-          {
-            "UpdateID": "63f4f3ee-1b6d-4245-acca-ae50d17d2f9f",
-            "KBArticleID": "KB5127356",
-            "Title": "2026-10 Servicing Stack Update for Windows Server 2012 R2 for x64-based Systems (KB5127356)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/10/windows8.1-kb5127356-x64_1a80feffb6534ad2dff34cdda4e118a7cd387fa3.msu"
-          },
-          {
-            "UpdateID": "7f479c57-cf7b-4beb-b6c9-635173e3a729",
-            "KBArticleID": "KB5126836",
-            "Title": "2026-10 Security Monthly Quality Rollup for Windows Server 2012 R2 for x64-based Systems (KB5126836)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/10/windows8.1-kb5126836-x64_8b26b788117d713ccabf03c0a4598fbce398a566.msu"
-          },
-          {
-            "UpdateID": "d1fe2427-174b-4b7b-ba04-69aa90060d12",
-            "KBArticleID": "KB4486105",
-            "Title": "Microsoft .NET Framework 4.8 for Windows Server 2012 R2 for x64 (KB4486105)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2019/12/windows8.1-kb4486105-x64_1cba02a8aec5034da82cb2dca744648bc4a4eaef.msu"
-          },
-          {
-            "UpdateID": "bd319740-3655-4eb1-bb6e-e23a7f45dcd4",
-            "KBArticleID": "KB3191564",
-            "Title": "Update for Windows Server 2012 R2 (KB3191564)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/updt/2017/03/windowsblue-kb3191564-x64_91d95a0ca035587d4c1babe491f51e06a1529843.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 8.1",
-          "Version": "6.3.9600"
-        },
-        "Updates": [
-          {
-            "UpdateID": "ab1275ca-75ca-4974-8a3b-ee576e54ea24",
-            "KBArticleID": "KB5018922",
-            "Title": "2022-10 Servicing Stack Update for Windows 8.1 for x64-based Systems (KB5018922)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2022/10/windows8.1-kb5018922-x64_3aa7832b7586e11304f8fee5e09b6829b32d1833.msu"
-          },
-          {
-            "UpdateID": "553e68b1-ea2e-4124-a1da-e0f9978418c7",
-            "KBArticleID": "KB5022352",
-            "Title": "2023-01 Security Monthly Quality Rollup for Windows 8.1 for x64-based Systems (KB5022352)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2023/01/windows8.1-kb5022352-x64_d625561eda52f6d1f768dc444b817af0650ce81f.msu"
-          },
-          {
-            "UpdateID": "a9c1befd-7deb-4b38-a08a-c56958e54341",
-            "KBArticleID": "KB4486105",
-            "Title": "Microsoft .NET Framework 4.8 for Windows 8.1 for x64 (KB4486105)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2019/12/windows8.1-kb4486105-x64_1cba02a8aec5034da82cb2dca744648bc4a4eaef.msu"
-          },
-          {
-            "UpdateID": "fb5a333d-f817-411d-88e3-e6a559e77088",
-            "KBArticleID": "KB3191564",
-            "Title": "Update for Windows 8.1 (KB3191564)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/updt/2017/03/windowsblue-kb3191564-x86_821ec3c54602311f44caa4831859eac6f1dd0350.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows Server 2012",
-          "Version": "6.2.9200"
-        },
-        "Updates": [
-          {
-            "UpdateID": "0fabb18b-27d6-4d87-9d4a-1b9980eb19f6",
-            "KBArticleID": "KB5127357",
-            "Title": "2026-10 Servicing Stack Update for Windows Server 2012 for x64-based Systems (KB5127357)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/10/windows8-rt-kb5127357-x64_3d6dba522a958c025a93cfa273287ad055833cef.msu"
-          },
-          {
-            "UpdateID": "0b56a4ee-0151-4350-98e5-a9bd46a5ec2b",
-            "KBArticleID": "KB5126835",
-            "Title": "2026-10 Security Monthly Quality Rollup for Windows Server 2012 for x64-based Systems (KB5126835)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/10/windows8-rt-kb5126835-x64_2e3bd1bfe924bd5e942ca0db9686fd344611a522.msu"
-          },
-          {
-            "UpdateID": "d1fe2427-174b-4b7b-ba04-69aa90060d12",
-            "KBArticleID": "KB4486105",
-            "Title": "Microsoft .NET Framework 4.8 for Windows Server 2012 R2 for x64 (KB4486105)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2019/12/windows8.1-kb4486105-x64_1cba02a8aec5034da82cb2dca744648bc4a4eaef.msu"
-          },
-          {
-            "UpdateID": "bd319740-3655-4eb1-bb6e-e23a7f45dcd4",
-            "KBArticleID": "KB3191564",
-            "Title": "Update for Windows Server 2012 R2 (KB3191564)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/updt/2017/03/windowsblue-kb3191564-x64_91d95a0ca035587d4c1babe491f51e06a1529843.msu"
-          },
-          {
-            "UpdateID": "dd23462d-1196-4d50-a255-c109e6fb4139",
-            "KBArticleID": "KB3191565",
-            "Title": "Update for Windows Server 2012 (KB3191565)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/updt/2017/03/windows8-rt-kb3191565-x64_b346e79d308af9105de0f5842d462d4f9dbc7f5a.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 8",
-          "Version": "6.2.9200"
-        },
-        "Updates": [
-          {
-            "UpdateID": "4f969474-0319-475c-a0b0-e92c6035e42b",
-            "KBArticleID": "KB4486081",
-            "Title": "Microsoft .NET Framework 4.8 for Windows Embedded 8 Standard for x64 (KB4486081)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/ftpk/2019/12/windows8-rt-kb4486081-x64_b3e0bdffee1cf7a1c718de205034eb05737014cb.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows Server 2008 R2",
-          "Version": "6.1.7601"
-        },
-        "Updates": [
-          {
-            "UpdateID": "a7758d4d-4811-4c1d-b8e5-e1fa903cea6d",
-            "KBArticleID": "KB5071810",
-            "Title": "2025-11 Servicing Stack Update for Windows Server 2008 R2 for x64-based Systems (KB5071810)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2025/11/windows6.1-kb5071810-x64_a357d0303f3f9016e142cd1a4ac7579440f7c328.msu"
-          },
-          {
-            "UpdateID": "ea734313-a55f-4571-aca2-2c9e93b7685f",
-            "KBArticleID": "KB5073695",
-            "Title": "2026-01 Security Monthly Quality Rollup for Windows Server 2008 R2 for x64-based Systems (KB5073695)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2026/01/windows6.1-kb5073695-x64_443453044a10fa075790bd7f2acc6e112bfe0bbb.msu"
-          },
-          {
-            "UpdateID": "6b472058-2645-4e95-9235-6c89e6305c95",
-            "KBArticleID": "KB4503548",
-            "Title": "Microsoft .NET Framework 4.8 for Windows Server 2008 R2 for x64 (KB4503548)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/updt/2017/05/windows6.1-kb4019990-x64_35cc310e81ef23439ba0ec1f11d7b71dd34adfe5.msu"
-          }
-        ]
-      },
-      {
-        "OS": {
-          "Caption": "Microsoft Windows 7",
-          "Version": "6.1.7601"
-        },
-        "Updates": [
-          {
-            "UpdateID": "6c442b81-f915-4ac7-ae07-8a892a23c80f",
-            "KBArticleID": "KB5017397",
-            "Title": "2022-09 Servicing Stack Update for Windows 7 for x64-based Systems (KB5017397)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2022/09/windows6.1-kb5017397-x64_2a9999bd20cb964869c59bb16841a76e14030a29.msu"
-          },
-          {
-            "UpdateID": "0835612e-2975-4660-b61d-e5ecf8cb5391",
-            "KBArticleID": "KB5022338",
-            "Title": "2023-01 Security Monthly Quality Rollup for Windows 7 for x64-based Systems (KB5022338)",
-            "Source": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/secu/2023/01/windows6.1-kb5022338-x64_75d100c03bcaee4b62d08004cc382337ed09d327.msu"
-          },
-          {
-            "UpdateID": "2437a1a6-c72c-4e62-81bc-46de945cc0ab",
-            "KBArticleID": "KB4503548",
-            "Title": "Microsoft .NET Framework 4.8 for Windows 7 for x64 (KB4503548)",
-            "Source": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/updt/2017/05/windows6.1-kb4019990-x64_35cc310e81ef23439ba0ec1f11d7b71dd34adfe5.msu"
-          }
-        ]
       }
     ]
   }

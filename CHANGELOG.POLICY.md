@@ -1,5 +1,116 @@
 # Changelog
 
+## 2026-12-14
+
+### Microsoft Windows 10
+
+* 2026-12 Cumulative Update for Windows 10 Version 1607 for x64-based Systems (KB5143581)
+* 2026-12 Cumulative Update for .NET Framework 4.8 for Windows 10 Version 1607 for x64 (KB5137295)
+
+### Microsoft Windows 10
+
+* 2021-02 Cumulative Update for .NET Framework 4.8 for Windows 10 Version 1703 for x64 (KB4601052)
+
+### Microsoft Windows 10
+
+* 2020-10 Cumulative Update for .NET Framework 4.8 for Windows 10 Version 1709 for x64 (KB4578971)
+
+### Microsoft Windows 10
+
+* Microsoft .NET Framework 4.8 for Windows 10 Version 1803 (KB4486153)
+* 2021-05 Cumulative Update for .NET Framework 4.8 for Windows 10 Version 1803 for x64 (KB5001842)
+
+### Microsoft Windows 10
+
+* 2026-12 Cumulative Update for Windows 10 Version 1809 for x64-based Systems (KB5143582)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.7.2 for Windows 10 Version 1809 for x64 (KB5137290)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 1809 for x64 (KB5137289)
+
+### Microsoft Windows 10
+
+* 2020-11 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 1903 for x64 (KB4580980)
+
+### Microsoft Windows 10
+
+* 2022-05 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 1909 for x64 (KB5013627)
+
+### Microsoft Windows 10
+
+* 2023-02 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 20H2 for x64 (KB5022502)
+* 2023-02 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 10 Version 20H2 for x64 (KB5022498)
+
+### Microsoft Windows 10
+
+* 2022-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 10 Version 21H1 for x64 (KB5020881)
+* 2022-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 21H1 for x64 (KB5020872)
+
+### Microsoft Windows 10
+
+* 2026-12 Cumulative Update for Windows 10 Version 21H2 for x64-based Systems (KB5143583)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 21H2 for x64 (KB5137288)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 10 Version 21H2 for x64 (KB5137285)
+
+### Microsoft Windows 10
+
+* 2026-12 Cumulative Update for Windows 10 Version 22H2 for x64-based Systems (KB5143583)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 10 Version 22H2 for x64 (KB5137288)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 10 Version 22H2 for x64 (KB5137285)
+
+### Microsoft Windows 11
+
+* 2024-10 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 11 for x64 (KB5044032)
+* 2024-10 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows 11 for x64 (KB5044023)
+
+### Microsoft Windows 11
+
+* 2025-10 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 11, version 22H2 for x64 (KB5066133)
+
+### Microsoft Windows 11
+
+* 2026-10 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 11, version 23H2 for x64 (KB5127692)
+
+### Microsoft Windows 11
+
+* 2026-12 Cumulative Update for Windows 11, version 24H2 for x64-based Systems (KB5143899) (26100.10253)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 11, version 24H2 for x64 (KB5137282)
+
+### Microsoft Windows 11
+
+* 2026-12 Cumulative Update for Windows 11, version 25H2 for x64-based Systems (KB5143899) (26200.10253)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 11, version 25H2 for x64 (KB5137282)
+
+### Microsoft Windows 11
+
+* 2026-12 Cumulative Update for Windows 11, version 26H1 for x64-based Systems (KB5143901) (28000.3784)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Windows 11, version 26H1 for x64 (KB5137297)
+
+### Microsoft Windows Server 2016
+
+* 2026-12 Cumulative Update for Windows Server 2016 for x64-based Systems (KB5143581)
+* 2026-12 Cumulative Update for .NET Framework 4.8 for Windows Server 2016 for x64 (KB5137295)
+
+### Microsoft Windows Server 2019
+
+* 2026-12 Cumulative Update for Windows Server 2019 for x64-based Systems (KB5143582)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.7.2 for Windows Server 2019 for x64 (KB5137290)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Windows Server 2019 for x64 (KB5137289)
+
+### Microsoft Windows Server 2022
+
+* 2026-12 Cumulative Update for Microsoft server operating system version 21H2 for x64-based Systems (KB5143584)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.8 for Microsoft server operating system version 21H2 for x64 (KB5137287)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Microsoft server operating system version 21H2 for x64 (KB5137284)
+
+### Microsoft Windows Server 2022
+
+* 2026-05 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Microsoft server operating system, version 23H2 for x64 (KB5087052)
+
+### Microsoft Windows Server 2025
+
+* 2026-12 Cumulative Update for Microsoft server operating system version 24H2 for x64-based Systems (KB5143580) (26100.34034)
+* 2026-12 Cumulative Update for .NET Framework 3.5 and 4.8.1 for Microsoft server operating system version 24H2 for x64 (KB5137282)
+
+
 ## 2026-12-09
 
 ### Microsoft Windows 10
