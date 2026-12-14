@@ -1,11 +1,12 @@
 <#
 .NOTES
 	Author:			Chris Stone
-	Date-Modified:	2026-12-07 09:36:11
+	Date-Modified:	2026-12-14 12:00:00
 	Changelog:
+		2.3.0 - Policy updates tagged with NetFramework are only applied when they match the installed .NET Framework 4.x version.
 		2.2.0 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 .VERSION
-    2.2.0
+    2.3.0
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param (
@@ -48,6 +49,29 @@ function Write-Log {
 		}
 	}
 	Write-Output $FormattedMessage
+}
+
+<#
+    Installed .NET Framework 4.x version, as it appears in .NET Cumulative
+    Update titles ('4.8.1', '4.8', '4.7.2', ...). $null when .NET 4.5+ is not
+    installed. Release values: https://learn.microsoft.com/dotnet/framework/install/how-to-determine-which-versions-are-installed
+#>
+function Get-NetFrameworkVersion {
+	$Release = $null
+	try {
+		$Release = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -Name 'Release' -ErrorAction Stop).Release
+	} catch {
+		return $null
+	}
+	if ($Release -ge 533320) { return '4.8.1' }
+	if ($Release -ge 528040) { return '4.8' }
+	if ($Release -ge 461808) { return '4.7.2' }
+	if ($Release -ge 461308) { return '4.7.1' }
+	if ($Release -ge 460798) { return '4.7' }
+	if ($Release -ge 394802) { return '4.6.2' }
+	if ($Release -ge 394254) { return '4.6.1' }
+	if ($Release -ge 393295) { return '4.6' }
+	return $null
 }
 
 # 1. Prerequisites
@@ -110,6 +134,8 @@ $MostRecentAny = ($MostRecentCBS, $MostRecentWUS | Where-Object { $null -ne $_ }
 Write-Log -Message ('OS: {0} {1} <{2}>' -f $ThisOS.Caption, $ThisOS.Version, $ThisOS.ProductType) -Level 'VERBOSE'
 Write-Log -Message ('CBS: {0} Installed, Most recent {1}' -f $ThisCBS.Count, $MostRecentCBS) -Level 'VERBOSE'
 Write-Log -Message ('WUS: {0} updates installed, Most recent {1}' -f $ThisWUS.Count, $MostRecentWUS) -Level 'VERBOSE'
+$ThisNetFx = Get-NetFrameworkVersion
+Write-Log -Message ('.NET Framework: {0}' -f $(if ($null -ne $ThisNetFx) { $ThisNetFx } else { 'Not detected (older than 4.6)' })) -Level 'VERBOSE'
 
 if ($Conf.WindowsEoL) {
 	$Conf.WindowsEoL | Where-Object { $ThisOS.Version -match $_.latest } | ForEach-Object {
@@ -154,6 +180,12 @@ if ($SkipRecentlyUpdated -gt 0) {
 	Write-Log -Message ('Found Update Policy for {0}' -f $UpdateCollection.OS.Caption) -Level 'INFO'
 
 	foreach ($Update in $UpdateCollection.Updates) {
+		# .NET Cumulative Updates are specific to the installed .NET 4.x version; skip the ones for other versions
+		if (($null -ne $Update.NetFramework) -and ($Update.NetFramework -ne $ThisNetFx)) {
+			Write-Log -Message ('Skipping {0} - for .NET Framework {1}, not the installed version' -f $Update.Title, $Update.NetFramework) -Level 'VERBOSE'
+			continue
+		}
+
 		Write-Log -Message ('Searching for {0}' -f $Update.Title) -Level 'INFO'
 		$KBId = if ($Update.KBArticleID -notmatch '^KB') { "KB$($Update.KBArticleID)" } else { $Update.KBArticleID }
 		if ((($null -ne $ThisCBS.HotFixID) -and ($ThisCBS.HotFixID -contains $KBId)) -or (($null -ne $ThisWUS.Title) -and ($ThisWUS.Title -match $KBId))) {

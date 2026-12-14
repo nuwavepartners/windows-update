@@ -1,8 +1,9 @@
 <#
 .NOTES
 	Author:			Chris Stone <chris.stone@nuwavepartners.com>
-	Date-Modified:	2026-12-07 09:36:11
+	Date-Modified:	2026-12-14 12:00:00
 	Changelog:
+		2026-12-14 - Fixed .NET Framework Cumulative Update search (never matched); now emits one update per .NET 4.x version, tagged with NetFramework. Warn when an expected search returns nothing.
 		2026-12-07 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 #>
 #Requires -Version 7
@@ -49,10 +50,12 @@ function Get-WUCSearch {
 	param (
 		[string]	$Query,
 		[int]		$Limit = 1,
+		[string]	$Select,
 		[Uri]		$Uri = 'https://www.catalog.update.microsoft.com/Search.aspx'
 	)
 	try {
-		$SearchResults = (Invoke-WebRequest -Uri $Uri -Method Post -Body ('q={0}' -f $Query) -ErrorAction Stop).Links | Where-Object id -Like '*_link' | Select-Object -First $Limit
+		# Accept-Language pins the Catalog to English titles; the title parsing below depends on it
+		$SearchResults = @((Invoke-WebRequest -Uri $Uri -Method Post -Body ('q={0}' -f $Query) -Headers @{ 'Accept-Language' = 'en-US' } -ErrorAction Stop).Links | Where-Object id -Like '*_link' | Select-Object -First $Limit)
 	} catch {
 		Write-Log -Message ("Catalog search failed for query '{0}': {1}" -f $Query, $_.Exception.Message) -Level 'WARN' | Out-Host
 		return $null
@@ -60,18 +63,57 @@ function Get-WUCSearch {
 
 	if (!$SearchResults.Count) { return $null }
 
-	return $SearchResults | ForEach-Object {
-		$UpdateID = $_.id -replace '_link', ''
-		$Title = ($_.outerHTML -replace '<.+>', '').Trim()
-		$KBMatch = [Regex]::Match($Title, 'KB\d+')
-		$KBN = if ($KBMatch.Success) { $KBMatch.Value } else { $null }
-		$Source = Get-WUCDownload $UpdateID
-		return @{
-			UpdateID    = $UpdateID
-			Title       = $Title
-			KBArticleID = $KBN
-			Source      = $Source
-		} } | Sort-Object -Property 'KBArticleID' -Descending
+	$Candidates = @($SearchResults | ForEach-Object {
+			$Title = ($_.outerHTML -replace '<.+>', '').Trim()
+			$KBMatch = [Regex]::Match($Title, 'KB\d+')
+			@{
+				UpdateID    = $_.id -replace '_link', ''
+				Title       = $Title
+				KBArticleID = if ($KBMatch.Success) { $KBMatch.Value } else { $null }
+			}
+		})
+
+	# Narrow the candidates before resolving download URLs (one Catalog request each)
+	if ($Select -eq 'NetFrameworkCU') {
+		$Candidates = @(Select-NetFrameworkCU -Candidates $Candidates)
+	}
+
+	if (!$Candidates.Count) { return $null }
+
+	return $Candidates | ForEach-Object {
+		$_.Source = Get-WUCDownload $_.UpdateID
+		$_
+	} | Sort-Object -Property { $_.KBArticleID } -Descending
+}
+
+<#
+    .NET Framework Cumulative Updates are published per installed .NET 4.x
+    version (e.g. "3.5 and 4.8" and "3.5 and 4.8.1" are separate packages), plus
+    a bundle entry covering several versions at once. Keeps the newest
+    single-version update for each 4.x version and tags it with NetFramework so
+    Update-Windows.ps1 can pick the one matching the machine. Bundles are
+    dropped: they hold one file per version and only the first would be used.
+#>
+function Select-NetFrameworkCU {
+	param (
+		[hashtable[]]	$Candidates
+	)
+	$Parsed = foreach ($Candidate in $Candidates) {
+		$TitleMatch = [Regex]::Match($Candidate.Title, '^(\d{4}-\d{2}) Cumulative Update for \.NET Framework (.+?) for ')
+		if (-not $TitleMatch.Success) { continue }
+		$NetVersions = @($TitleMatch.Groups[2].Value -split ',| and ' | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^4\.' })
+		if ($NetVersions.Count -ne 1) { continue }
+		$Candidate.NetFramework = $NetVersions[0]
+		[pscustomobject]@{
+			Update       = $Candidate
+			NetFramework = $NetVersions[0]
+			Release      = $TitleMatch.Groups[1].Value
+			KBNumber     = [int]($Candidate.KBArticleID -replace '\D', '')
+		}
+	}
+	return $Parsed | Group-Object -Property NetFramework | ForEach-Object {
+		($_.Group | Sort-Object -Property Release, KBNumber -Descending | Select-Object -First 1).Update
+	}
 }
 
 function Get-WUCDownload {
@@ -125,7 +167,8 @@ $WUSpec = @'
     },
     {
         "VersionSpec": ">=10.0.0",
-        "QueryString": "'\"Cumulative Update for {0} for x64-based Systems\" -Dynamic'"
+        "QueryString": "'\"Cumulative Update for {0} for x64-based Systems\" -Dynamic'",
+        "WarnIfEmpty": true
     },
     {
         "VersionSpec": "<10.0.0",
@@ -137,7 +180,10 @@ $WUSpec = @'
     },
     {
         "VersionSpec": "*",
-        "QueryString": "'\"Cumulative Update for .NET Framework {0} for x64\"'"
+        "QueryString": "'\"Cumulative Update for .NET Framework\" \"for {0} for x64\"'",
+        "Limit": 25,
+        "Select": "NetFrameworkCU",
+        "WarnIfEmpty": true
     },
     {
         "VersionSpec": "<=6.3.9600",
@@ -163,7 +209,8 @@ foreach ($OS in $OSs) {
 			[pscustomobject]@{ EoLDate = $EoLDate }
 		}
 	} | Sort-Object -Property EoLDate -Descending | Select-Object -First 1
-	if ($SkipEoL -and ($null -ne $EoLInfo) -and ($EoLInfo.EoLDate -lt (Get-Date).AddDays(-30))) {
+	$IsEoL = ($null -ne $EoLInfo) -and ($EoLInfo.EoLDate -lt (Get-Date).AddDays(-30))
+	if ($SkipEoL -and $IsEoL) {
 		Write-Log -Message ("{0} past End of Life ({1}). Copying from existing policy." -f $OS.WUName, $EoLInfo.EoLDate.ToString('yyyy-MM-dd')) -Level 'WARN'
 
 		$ExistingOSUpdates = $null
@@ -200,7 +247,16 @@ foreach ($OS in $OSs) {
 
 		if ($VersionCheck) {
 			$Query = $Spec.QueryString -f $OS.WUName
-			$SearchUpdates.Add((Get-WUCSearch -Query $Query))
+			$SearchParams = @{ Query = $Query }
+			if ($null -ne $Spec.Limit) { $SearchParams.Limit = $Spec.Limit }
+			if ($null -ne $Spec.Select) { $SearchParams.Select = $Spec.Select }
+			$Found = @(Get-WUCSearch @SearchParams | Where-Object { $null -ne $_ })
+			if ($Found.Count) {
+				$SearchUpdates.AddRange([Hashtable[]]$Found)
+			} elseif ($Spec.WarnIfEmpty -and -not $IsEoL) {
+				# A supported OS should always have these; an empty result usually means the query no longer matches Catalog titles
+				Write-Log -Message ("No results for {0} with query {1}" -f $OS.WUName, $Query) -Level 'WARN'
+			}
 		}
 	}
 
