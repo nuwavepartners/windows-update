@@ -4,6 +4,12 @@ Changes to the scripts in this repository. Weekly changes to the generated updat
 
 The supported way to run these scripts is directly from GitHub, as shown in the [README](README.md). Anything that affects cached or locally saved copies of a script is called out under **Compatibility**.
 
+## 2026-12-22
+
+### Added
+
+* `Update-Windows.ps1` 2.4.0, `Update-WindowsNative.ps1` 2.2.0: New `-Reboot` switch. When present, the script restarts the computer at the end of the run if the updates it installed require a reboot. Without it the behavior is unchanged: the script logs `Reboot Needed!` and does not restart.
+
 ## 2026-12-14
 
 ### Fixed

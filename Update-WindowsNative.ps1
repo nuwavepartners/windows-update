@@ -29,6 +29,9 @@
 .PARAMETER UpdateId
     Filters updates by their specific unique GUIDs.
 
+.PARAMETER Reboot
+    Restarts the computer at the end of the run if the installed updates require it. Without this switch the script only logs that a reboot is needed.
+
 .EXAMPLE
     .\Update-WindowsNative.ps1 -Action List
     Lists all available updates that are not installed and not hidden.
@@ -39,9 +42,10 @@
 
 .NOTES
     Author: Chris Stone
-    Version: 2.1.0
+    Version: 2.2.0
 
     Changelog:
+    2.2.0 - Added -Reboot switch: restarts the computer when the installed updates require it. Default is to only log that a reboot is needed.
     2.1.0 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 #>
 [CmdletBinding(DefaultParameterSetName = 'CustomCriteria', SupportsShouldProcess = $true)]
@@ -83,7 +87,10 @@ param (
 	[switch] $IsAssigned,
 
 	[Parameter(ParameterSetName = 'BuiltCriteria')]
-	[string[]] $UpdateId
+	[string[]] $UpdateId,
+
+	[Parameter(Mandatory = $false)]
+	[switch] $Reboot
 )
 
 $LogFile = Join-Path $env:TEMP 'Update-WindowsNative.log'   # Appended each run. Empty string = no file.
@@ -527,7 +534,6 @@ switch ($Action) {
 		# 7. Check for Reboot
 		if ($InstallResult.RebootRequired) {
 			Write-Log -Message 'A reboot is required to complete the installation.' -Level 'WARN'
-			# Restart-Computer -Force
 			$RebootRequired = $true
 		}
 	}
@@ -535,3 +541,12 @@ switch ($Action) {
 
 if ($RebootRequired) { Write-Log -Message 'Reboot Needed!' -Level 'WARN' }
 Write-Log -Message ('Script Finished ').PadRight(80, '-') -Level 'INFO'
+
+if ($RebootRequired -and $Reboot) {
+	Write-Log -Message 'Restarting computer (-Reboot specified)' -Level 'WARN'
+	try {
+		Restart-Computer -Force -ErrorAction Stop
+	} catch {
+		Write-Log -Message ('Failed to restart computer. Error: {0}' -f $_.Exception.Message) -Level 'ERROR'
+	}
+}

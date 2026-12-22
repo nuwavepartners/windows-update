@@ -30,6 +30,9 @@ This script is designed to simplify the process of keeping a Windows machine up-
 *   **`-SkipRecentlyUpdated <int>`**: Skips the update execution process if the most recently installed update occurred within the specified number of days.
     *   **Required**: False
     *   **Default**: `0` (Disabled)
+*   **`-Reboot`**: Restarts the computer at the end of the run if an update installed during the run requires it. Without this switch the script only logs that a reboot is needed.
+    *   **Required**: False
+    *   **Default**: Off (no reboot)
 
 ## EXAMPLES
 

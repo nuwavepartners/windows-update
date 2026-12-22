@@ -1,13 +1,14 @@
 <#
 .NOTES
 	Author:			Chris Stone
-	Date-Modified:	2026-12-14 12:00:00
+	Date-Modified:	2026-12-22 12:00:00
 	Changelog:
+		2.4.0 - Added -Reboot switch: restarts the computer when an installed update requires it. Default is to only log that a reboot is needed.
 		2.3.1 - End of Life check on servers uses the policy's WindowsServerEoL data instead of the client data.
 		2.3.0 - Policy updates tagged with NetFramework are only applied when they match the installed .NET Framework 4.x version.
 		2.2.0 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 .VERSION
-    2.3.1
+    2.4.0
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param (
@@ -19,7 +20,10 @@ param (
 	[string] $PolicyUri = 'https://raw.githubusercontent.com/nuwavepartners/windows-update/main/Windows-UpdatePolicy.json',
 
 	[Parameter(Mandatory = $false)]
-	[int] $SkipRecentlyUpdated = 0
+	[int] $SkipRecentlyUpdated = 0,
+
+	[Parameter(Mandatory = $false)]
+	[switch] $Reboot
 )
 
 $LogFile = Join-Path $env:TEMP 'Update-Windows.log'   # Appended each run. Empty string = no file.
@@ -255,3 +259,12 @@ if ($SkipRecentlyUpdated -gt 0) {
 
 if ($RebootRequired) { Write-Log -Message 'Reboot Needed!' -Level 'WARN' }
 Write-Log -Message ('Script Finished ').PadRight(80, '-') -Level 'INFO'
+
+if ($RebootRequired -and $Reboot) {
+	Write-Log -Message 'Restarting computer (-Reboot specified)' -Level 'WARN'
+	try {
+		Restart-Computer -Force -ErrorAction Stop
+	} catch {
+		Write-Log -Message ('Failed to restart computer. Error: {0}' -f $_.Exception.Message) -Level 'ERROR'
+	}
+}

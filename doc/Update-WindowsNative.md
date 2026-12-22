@@ -34,6 +34,8 @@ This script leverages the native Windows Update API (`Microsoft.Update.Session`)
     *   **Required**: False
 *   **`-UpdateId <string[]>`**: Filters updates by their specific unique GUIDs (BuiltCriteria Parameter Set).
     *   **Required**: False
+*   **`-Reboot <switch>`**: Restarts the computer at the end of the run if the installed updates require it (all Parameter Sets). Without this switch the script only logs that a reboot is needed.
+    *   **Required**: False
 
 ## EXAMPLES
 
