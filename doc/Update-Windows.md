@@ -69,3 +69,4 @@ Convenient for running the script on a regular schedule, and catching up a serve
   * `0x0`: The update installed successfully.
   * `0x00240006`: The update is already installed.
   * `0x00240005` or `0x0BC2`: The update was installed and a reboot is required.
+  * Any other code is logged as an error, with its Windows Update Agent name where known (for example `WU_E_NOT_APPLICABLE (0x80240017)`).
