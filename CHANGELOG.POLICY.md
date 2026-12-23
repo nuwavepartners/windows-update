@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-23
+
+### Microsoft Windows 10
+
+* Microsoft .NET Framework 4.8 for Windows 10 Version 1803 (KB4486153)
+
+
 ## 2026-12-16
 
 ### Microsoft Windows 10
