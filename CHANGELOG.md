@@ -9,6 +9,7 @@ The supported way to run these scripts is directly from GitHub, as shown in the 
 ### Added
 
 * `Update-Windows.ps1` 2.5.0, `Update-WindowsNative.ps1` 2.3.0: Logs the last reboot time with the current computer configuration. Logs a warning when the most recent CBS or WUS update was installed after the last reboot, as a reboot may be pending. `Update-WindowsNative.ps1` now collects the CBS and WUS update history at the start of each run to make this check.
+* `Update-Windows.ps1` 2.6.0: Windows Update Agent errors are logged with their name where known, as `Update-WindowsNative.ps1` already does. A failed install now logs, for example, `Installation returned -2145124329: WU_E_NOT_APPLICABLE (0x80240017)`.
 
 ## 2026-12-22
 
