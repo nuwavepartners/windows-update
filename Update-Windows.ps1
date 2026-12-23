@@ -1,14 +1,15 @@
 <#
 .NOTES
 	Author:			Chris Stone
-	Date-Modified:	2026-12-22 12:00:00
+	Date-Modified:	2026-12-23 12:00:00
 	Changelog:
+		2.5.0 - Logs the last reboot time. Warns when the most recent CBS or WUS update was installed after the last reboot.
 		2.4.0 - Added -Reboot switch: restarts the computer when an installed update requires it. Default is to only log that a reboot is needed.
 		2.3.1 - End of Life check on servers uses the policy's WindowsServerEoL data instead of the client data.
 		2.3.0 - Policy updates tagged with NetFramework are only applied when they match the installed .NET Framework 4.x version.
 		2.2.0 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 .VERSION
-    2.4.0
+    2.5.0
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param (
@@ -141,6 +142,17 @@ Write-Log -Message ('CBS: {0} Installed, Most recent {1}' -f $ThisCBS.Count, $Mo
 Write-Log -Message ('WUS: {0} updates installed, Most recent {1}' -f $ThisWUS.Count, $MostRecentWUS) -Level 'VERBOSE'
 $ThisNetFx = Get-NetFrameworkVersion
 Write-Log -Message ('.NET Framework: {0}' -f $(if ($null -ne $ThisNetFx) { $ThisNetFx } else { 'Not detected (older than 4.6)' })) -Level 'VERBOSE'
+$LastBoot = $ThisOS.LastBootUpTime
+Write-Log -Message ('Last reboot: {0}' -f $(if ($null -ne $LastBoot) { $LastBoot } else { 'Unknown' })) -Level 'VERBOSE'
+
+# An update installed after the last reboot may not be fully applied yet.
+# CBS dates are local with no time of day; WUS history dates are UTC, so convert before comparing to the (local) boot time.
+$MostRecentWUSLocal = if ($null -ne $MostRecentWUS) { [datetime]::SpecifyKind([datetime]$MostRecentWUS, [DateTimeKind]::Utc).ToLocalTime() } else { $null }
+foreach ($Src in @(@{ Name = 'CBS'; Date = $MostRecentCBS }, @{ Name = 'WUS'; Date = $MostRecentWUSLocal })) {
+	if (($null -ne $LastBoot) -and ($null -ne $Src.Date) -and ($LastBoot -lt [datetime]$Src.Date)) {
+		Write-Log -Message ('Last reboot ({0}) is before the most recent {1} update install ({2}); a reboot may be pending' -f $LastBoot, $Src.Name, $Src.Date) -Level 'WARN'
+	}
+}
 
 # Servers have their own lifecycle data; a build shared with a client release (e.g. 10.0.14393) has different dates
 $EoLData = if ($ThisOS.ProductType -eq 1) { $Conf.WindowsEoL } else { $Conf.WindowsServerEoL }

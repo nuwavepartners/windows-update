@@ -42,9 +42,10 @@
 
 .NOTES
     Author: Chris Stone
-    Version: 2.2.0
+    Version: 2.3.0
 
     Changelog:
+    2.3.0 - Logs the last reboot time. Warns when the most recent CBS or WUS update was installed after the last reboot.
     2.2.0 - Added -Reboot switch: restarts the computer when the installed updates require it. Default is to only log that a reboot is needed.
     2.1.0 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 #>
@@ -395,6 +396,44 @@ if ($PSVersionTable.PSVersion.Major -lt 3) {
 	return
 }
 
+Write-Log -Message 'Collecting current computer configuration' -Level 'INFO'
+$LastBoot = $null
+try {
+	$LastBoot = (Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop).LastBootUpTime
+} catch {
+	Write-Log -Message ('Unable to query last reboot time: {0}' -f $_.Exception.Message) -Level 'VERBOSE'
+}
+$ThisCBS = @(Get-HotFix -ErrorAction SilentlyContinue)
+$ThisWUS = @()
+$WUSession = $null
+$WUSearcher = $null
+try {
+	$WUSession = New-Object -ComObject 'Microsoft.Update.Session' -ErrorAction Stop
+	$WUSearcher = $WUSession.CreateUpdateSearcher()
+	$historyCount = $WUSearcher.GetTotalHistoryCount()
+	if ($historyCount -gt 0) {
+		$ThisWUS = @($WUSearcher.QueryHistory(0, $historyCount))
+	}
+} catch {
+	Write-Log -Message ('Unable to query Windows Update history: {0}' -f (Get-WuaErrorMessage -Exception $_.Exception)) -Level 'VERBOSE'
+} finally {
+	if ($WUSearcher) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($WUSearcher) | Out-Null }
+	if ($WUSession) { [System.Runtime.InteropServices.Marshal]::ReleaseComObject($WUSession) | Out-Null }
+}
+$MostRecentCBS = ($ThisCBS.InstalledOn | Measure-Object -Maximum).Maximum
+$MostRecentWUS = ($ThisWUS.Date | Measure-Object -Maximum).Maximum
+Write-Log -Message ('CBS: {0} Installed, Most recent {1}' -f $ThisCBS.Count, $MostRecentCBS) -Level 'VERBOSE'
+Write-Log -Message ('WUS: {0} updates installed, Most recent {1}' -f $ThisWUS.Count, $MostRecentWUS) -Level 'VERBOSE'
+Write-Log -Message ('Last reboot: {0}' -f $(if ($null -ne $LastBoot) { $LastBoot } else { 'Unknown' })) -Level 'VERBOSE'
+
+# An update installed after the last reboot may not be fully applied yet.
+# CBS dates are local with no time of day; WUS history dates are UTC, so convert before comparing to the (local) boot time.
+$MostRecentWUSLocal = if ($null -ne $MostRecentWUS) { [datetime]::SpecifyKind([datetime]$MostRecentWUS, [DateTimeKind]::Utc).ToLocalTime() } else { $null }
+foreach ($Src in @(@{ Name = 'CBS'; Date = $MostRecentCBS }, @{ Name = 'WUS'; Date = $MostRecentWUSLocal })) {
+	if (($null -ne $LastBoot) -and ($null -ne $Src.Date) -and ($LastBoot -lt [datetime]$Src.Date)) {
+		Write-Log -Message ('Last reboot ({0}) is before the most recent {1} update install ({2}); a reboot may be pending' -f $LastBoot, $Src.Name, $Src.Date) -Level 'WARN'
+	}
+}
 
 if ($PSCmdlet.ParameterSetName -eq 'BuiltCriteria') {
 	$BaseCriteriaList = @()

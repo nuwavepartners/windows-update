@@ -11,6 +11,7 @@ This script automates the process of querying, downloading, and installing Windo
 This script leverages the native Windows Update API (`Microsoft.Update.Session`) to search for and install updates. It performs the following actions based on the provided `-Action` parameter:
 
 *   **Checks Prerequisites**: Verifies administrator privileges and PowerShell version.
+*   **Reboot Check**: Collects the installed hotfix (CBS) and Windows Update (WUS) history, logs the last reboot time, and warns if the most recent CBS or WUS update was installed after it, as a reboot may be pending.
 *   **Search**: Initiates a background scan using the Windows Update Agent (`DetectNow`).
 *   **List**: Queries the Windows Update API constraints for missing updates and lists what is available.
 *   **Install**: Sequences a full scan, download, and installation of all applicable updates natively, tracking reboot requirements.
