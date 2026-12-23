@@ -4,6 +4,12 @@ Changes to the scripts in this repository. Weekly changes to the generated updat
 
 The supported way to run these scripts is directly from GitHub, as shown in the [README](README.md). Anything that affects cached or locally saved copies of a script is called out under **Compatibility**.
 
+## 2026-12-23
+
+### Added
+
+* `Update-Windows.ps1` 2.5.0, `Update-WindowsNative.ps1` 2.3.0: Logs the last reboot time with the current computer configuration. Logs a warning when the most recent CBS or WUS update was installed after the last reboot, as a reboot may be pending. `Update-WindowsNative.ps1` now collects the CBS and WUS update history at the start of each run to make this check.
+
 ## 2026-12-22
 
 ### Added

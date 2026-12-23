@@ -13,6 +13,7 @@ This script is designed to simplify the process of keeping a Windows machine up-
 * **Checks Prerequisites**: Verifies that the script is run with administrator privileges and that the PowerShell version is 3.0 or higher.
 * **Loads Configuration**: Downloads a JSON file containing the update policies. By default, it uses the configuration from the NuWave Partners GitHub repository.
 * **System Analysis**: Gathers information about the local operating system, including the caption, version, and a list of installed hotfixes.
+* **Reboot Check**: Logs the last reboot time and warns if the most recent CBS or WUS update was installed after it, as a reboot may be pending.
 * **End-of-Life Check**: Cross-references the OS version with a list of end-of-life dates to warn if the operating system is no longer supported.
 * **Early Exit Check**: If the `-SkipRecentlyUpdated` parameter is provided, checks the date of the most recently installed update and exits early if it was installed within the specified number of days.
 * **Update Discovery**: Matches the system's OS details with the update policies in the configuration file to find relevant updates. .NET Framework Cumulative Updates are published per .NET 4.x version; the script reads the installed version from the registry and skips the ones for other versions.
