@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Orchestrates the download and execution of the Windows 11 Upgrade Assistant.
+Upgrades a computer to Windows 11 with the Windows 11 Installation Assistant or Windows Update.
 .DESCRIPTION
 This script performs all steps necessary to prepare for and initiate a Windows 11 upgrade.
 It is designed to be run as an administrator.
@@ -11,18 +11,32 @@ The script will:
 3. Run a hardware readiness check (unless -SkipReadinessCheck is used).
 4. Check that the Windows edition is Home, Pro, Pro for Workstations or Education (unless -SkipSKUCheck is used).
 5. Check that there is no active Windows 10 Extended Security Updates (ESU) license (unless -SkipESUCheck is used).
+With -UpdateMode Assistant (the default), it will then:
 6. Download the Windows 11 Installation Assistant to '%ProgramFiles%\Upgrade-Windows11' and verify that it
    is signed by Microsoft.
-7. Either execute the upgrade immediately (if -UpgradeNow is specified) or create a public desktop shortcut
-   for a user to run the upgrade manually.
+7. Create a public desktop shortcut for a user to run the upgrade manually (-Mode Stage), or run the
+   Installation Assistant immediately (-Mode Upgrade).
 
-The upgrade is run quietly and will copy its logs to the log directory. This script's own
+With -UpdateMode WindowsUpdate, it will instead:
+6. Search Windows Update for a Windows 11 upgrade, using the update source configured on the computer.
+7. Download the upgrade (-Mode Stage), or download and install it (-Mode Upgrade).
+
+With -Mode Check, only the checks are run, including whether Windows Update offers Windows 11 in
+WindowsUpdate mode. Nothing is downloaded or installed.
+
+The script never restarts the computer; a restart is needed to finish the upgrade.
+
+The Installation Assistant is run quietly and will copy its logs to the log directory. This script's own
 messages are appended to 'Upgrade-Windows11.log' in the same directory.
-.PARAMETER UpgradeNow
-A switch parameter that, if present, causes the script to immediately execute the
-Windows 11 Installation Assistant in quiet mode.
-If this parameter is omitted, the script will instead create a 'Upgrade Windows' shortcut
-on the public desktop (C:\Users\Public\Desktop).
+.PARAMETER UpdateMode
+How to upgrade: 'Assistant' (default) uses the Windows 11 Installation Assistant, and 'WindowsUpdate'
+uses the Windows Update Agent.
+.PARAMETER Mode
+How far to go:
+- Check: run the checks only. Nothing is downloaded or installed.
+- Stage (default): get the upgrade ready without starting it. Assistant mode downloads the installer and
+  creates an 'Upgrade Windows' shortcut on the public desktop; WindowsUpdate mode downloads the upgrade.
+- Upgrade: upgrade immediately.
 .PARAMETER SkipReadinessCheck
 A switch parameter that, if present, skips the Windows 11 hardware readiness check
 (which is performed by the Test-Win11Readiness function).
@@ -41,23 +55,33 @@ This is the default mode. The script runs the readiness check, downloads the ins
 and creates a shortcut named 'Upgrade Windows' on the public desktop.
 No upgrade is performed at this time.
 .EXAMPLE
-    .\Upgrade-Windows11.ps1 -UpgradeNow
+    .\Upgrade-Windows11.ps1 -Mode Check
+
+Description:
+Runs the checks and reports the result without downloading or installing anything.
+.EXAMPLE
+    .\Upgrade-Windows11.ps1 -Mode Upgrade
 
 Description:
 Runs the readiness check, downloads the installer, and immediately begins the
 Windows 11 upgrade in quiet mode.
 .EXAMPLE
-    .\Upgrade-Windows11.ps1 -UpgradeNow -SkipReadinessCheck
+    .\Upgrade-Windows11.ps1 -Mode Upgrade -SkipReadinessCheck
 
 Description:
 Skips the hardware readiness check, downloads the installer, and immediately begins
 the Windows 11 upgrade in quiet mode. This is useful for testing or on machines
 that are known to be compatible.
+.EXAMPLE
+    .\Upgrade-Windows11.ps1 -UpdateMode WindowsUpdate -Mode Upgrade
+
+Description:
+Runs the readiness check, then downloads and installs the Windows 11 upgrade offered by Windows Update.
 .NOTES
 Author:         Chris Stone
-Version:        1.3.1
-Exit Code:      0 = success, 1 = a check or step failed. With -UpgradeNow, a non-zero exit code from the
-                Installation Assistant is passed through.
+Version:        2.0.0
+Exit Code:      0 = success, 1 = a check or step failed, or Windows Update does not offer Windows 11.
+                With -Mode Upgrade, a non-zero exit code from the Installation Assistant is passed through.
 Dependencies:   This script requires the following functions to be defined in the same scope:
                 - Test-Win11Readiness
                 - Resolve-UrlFinalFileName
@@ -72,7 +96,10 @@ Based on the Microsoft HardwareReadiness script.
 
 [CmdletBinding()]
 param(
-	[switch]$UpgradeNow,
+	[ValidateSet('Assistant', 'WindowsUpdate')]
+	[string]$UpdateMode = 'Assistant',
+	[ValidateSet('Check', 'Stage', 'Upgrade')]
+	[string]$Mode = 'Stage',
 	[switch]$SkipReadinessCheck,
 	[switch]$SkipSKUCheck,
 	[switch]$SkipESUCheck,
@@ -173,6 +200,96 @@ function Resolve-UrlFinalFileName {
 		if ($null -ne $response) {
 			$response.Close()
 		}
+	}
+}
+
+function Invoke-WindowsUpdateUpgrade {
+	# Finds the Windows 11 upgrade with the Windows Update Agent, then downloads (Stage) or also installs it (Upgrade).
+	# Returns the script's exit code: 0 = success, 1 = failed or not offered.
+	param(
+		[Parameter(Mandatory = $true)]
+		[ValidateSet('Check', 'Stage', 'Upgrade')]
+		[string]$Mode
+	)
+	$ResultCodeMap = @{ 0 = 'Not Started'; 1 = 'In Progress'; 2 = 'Succeeded'; 3 = 'Succeeded with Errors'; 4 = 'Failed'; 5 = 'Aborted' }
+	$Step = 'search Windows Update'
+	try {
+		$Session = New-Object -ComObject 'Microsoft.Update.Session' -ErrorAction Stop
+		$Session.ClientApplicationID = 'Upgrade-Windows11'
+
+		# The 'Upgrades' category also contains Windows 10 feature updates, so the title is checked too
+		Write-Log -Message 'Searching Windows Update for a Windows 11 upgrade...' -Level INFO
+		$SearchResult = $Session.CreateUpdateSearcher().Search("IsInstalled=0 AND IsHidden=0 AND CategoryIDs contains '3689bdc8-b205-4af4-8d4a-a63924c5e9d5'")
+		if ($SearchResult.ResultCode -notin 2, 3) {
+			Write-Log -Message ('The Windows Update search did not complete: {0}.' -f $ResultCodeMap[[int]$SearchResult.ResultCode]) -Level ERROR
+			return 1
+		}
+		$Offered = @($SearchResult.Updates | Where-Object { $_ })
+		foreach ($Item in $Offered) { Write-Log -Message ('  Offered: {0}' -f $Item.Title) -Level INFO }
+
+		# Upgrades must be installed on their own, so only the newest version is used
+		$Update = $Offered | Where-Object { $_.Title -match 'Windows 11' } | Sort-Object -Property Title -Descending | Select-Object -First 1
+		if ($null -eq $Update) {
+			Write-Log -Message 'Windows Update is not offering Windows 11 to this PC. Possible causes are update policy (WSUS, a target version or a deferral), paused updates, or a compatibility hold by Microsoft.' -Level ERROR
+			return 1
+		}
+		Write-Log -Message ('  [PASS] Windows Update offers: {0}' -f $Update.Title) -Level INFO
+
+		if ($Mode -eq 'Check') {
+			Write-Log -Message '  Action: Mode is Check. Nothing was downloaded or installed.' -Level INFO
+			return 0
+		}
+
+		$Step = 'prepare the upgrade'
+		if ($Mode -eq 'Upgrade') {
+			# Checked before the download so that a blocked installation fails early
+			$Installer = $Session.CreateUpdateInstaller()
+			if ($Installer.IsBusy) {
+				Write-Log -Message 'Windows Update is already installing something. Try again when it has finished.' -Level ERROR
+				return 1
+			}
+			if ($Installer.RebootRequiredBeforeInstallation) {
+				Write-Log -Message 'A restart is pending. Restart the PC, then run this script again.' -Level ERROR
+				return 1
+			}
+		}
+		if (-not $Update.EulaAccepted) { $Update.AcceptEula() | Out-Null }
+		$Collection = New-Object -ComObject 'Microsoft.Update.UpdateColl' -ErrorAction Stop
+		$Collection.Add($Update) | Out-Null
+
+		$Step = 'download the upgrade'
+		Write-Log -Message ('Downloading {0}. This can take a long time...' -f $Update.Title) -Level INFO
+		$Downloader = $Session.CreateUpdateDownloader()
+		$Downloader.Updates = $Collection
+		$Result = $Downloader.Download()
+		if ($Result.ResultCode -ne 2) {
+			Write-Log -Message ('The download did not succeed: {0} (0x{1:X8}).' -f $ResultCodeMap[[int]$Result.ResultCode], [int]$Result.GetUpdateResult(0).HResult) -Level ERROR
+			return 1
+		}
+		Write-Log -Message '  [PASS] Download complete.' -Level INFO
+
+		if ($Mode -eq 'Stage') {
+			Write-Log -Message '  Action: Mode is Stage. The upgrade is downloaded but not installed. Use -Mode Upgrade to install it.' -Level INFO
+			return 0
+		}
+
+		$Step = 'install the upgrade'
+		Write-Log -Message ('Installing {0}. This can take a long time...' -f $Update.Title) -Level INFO
+		$Installer.Updates = $Collection
+		$Result = $Installer.Install()
+		if ($Result.ResultCode -ne 2) {
+			Write-Log -Message ('The installation did not succeed: {0} (0x{1:X8}).' -f $ResultCodeMap[[int]$Result.ResultCode], [int]$Result.GetUpdateResult(0).HResult) -Level ERROR
+			return 1
+		}
+
+		# Without Commit, Windows does not finish a feature update during the restart. It must only be called once.
+		$Step = 'finalize the upgrade'
+		$Installer.Commit(0) | Out-Null
+		Write-Log -Message '  [PASS] The upgrade is installed and ready. Restart the PC to finish it.' -Level INFO
+		return 0
+	} catch {
+		Write-Log -Message ('Failed to {0}. Error: {1}' -f $Step, $_.Exception.Message) -Level ERROR
+		return 1
 	}
 }
 
@@ -852,7 +969,22 @@ if (-not $SkipESUCheck.IsPresent) {
 	Write-Log -Message '  [SKIP] -SkipESUCheck was specified. Skipping.' -Level WARN
 }
 
-# === 2. PREPARATION ===
+# === WINDOWS UPDATE MODE ===
+if ($UpdateMode -eq 'WindowsUpdate') {
+	$UpgradeExitCode = Invoke-WindowsUpdateUpgrade -Mode $Mode
+	Write-Log -Message 'Windows 11 Upgrade Orchestration Finished.' -Level INFO
+	Exit-Script -Code $UpgradeExitCode
+	return
+}
+
+# === 2. PREPARATION (ASSISTANT MODE) ===
+if ($Mode -eq 'Check') {
+	Write-Log -Message '  Action: Mode is Check. All checks passed. Nothing was downloaded or installed.' -Level INFO
+	Write-Log -Message 'Windows 11 Upgrade Orchestration Finished.' -Level INFO
+	Exit-Script -Code 0
+	return
+}
+
 $downloadUrl = 'https://go.microsoft.com/fwlink/?linkid=2171764'
 $installerName = $null
 
@@ -912,8 +1044,8 @@ $arguments = ('/Install /MinimizeToTaskBar /NoRestartUI /QuietInstall /SkipEULA 
 Write-Log -Message ('  Installer: {0}' -f $localInstallerPath) -Level INFO
 Write-Log -Message ('  Arguments: {0}' -f $arguments) -Level INFO
 
-if ($UpgradeNow.IsPresent) {
-	Write-Log -Message '  Action: -UpgradeNow specified. Starting Windows 11 Installation Assistant (Quiet Mode)...' -Level INFO
+if ($Mode -eq 'Upgrade') {
+	Write-Log -Message '  Action: Mode is Upgrade. Starting Windows 11 Installation Assistant (Quiet Mode)...' -Level INFO
 	try {
 		$process = Start-Process -FilePath $localInstallerPath -ArgumentList $arguments -Wait -PassThru -ErrorAction Stop
 
@@ -929,7 +1061,7 @@ if ($UpgradeNow.IsPresent) {
 		return
 	}
 } else {
-	Write-Log -Message '  Action: -UpgradeNow not specified. Creating desktop shortcut...' -Level INFO
+	Write-Log -Message '  Action: Mode is Stage. Creating desktop shortcut...' -Level INFO
 	$shortcutPath = Join-Path -Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) -ChildPath 'Upgrade Windows.lnk'
 	try {
 		# Use WScript.Shell to create the shortcut
