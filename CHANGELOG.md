@@ -4,6 +4,35 @@ Changes to the scripts in this repository. Weekly changes to the generated updat
 
 The supported way to run these scripts is directly from GitHub, as shown in the [README](README.md). Anything that affects cached or locally saved copies of a script is called out under **Compatibility**.
 
+## 2026-12-29
+
+### Added
+
+* `Upgrade-Windows11.ps1` 2.0.0: New `-UpdateMode` parameter. `Assistant` (the default) uses the Windows 11 Installation Assistant as before. `WindowsUpdate` upgrades through the Windows Update Agent, using the update source configured on the computer, and only accepts Windows 11 from the Upgrades category.
+* `Upgrade-Windows11.ps1` 2.0.0: New `-Mode` parameter. `Check` runs the checks only, `Stage` (the default) prepares the upgrade without starting it, and `Upgrade` upgrades immediately.
+* `Upgrade-Windows11.ps1` 1.3.0: New `-UpgradeLogDir` parameter (default `C:\Temp\UpgradeLog`) for the script's log file and the logs copied by the Installation Assistant.
+* `Upgrade-Windows11.ps1` 1.3.1: Logs one line per failed or incomplete readiness check, saying what was found and what is required. Edition and ESU blocks are explained and name the switch that overrides each.
+
+### Changed
+
+* `Upgrade-Windows11.ps1` 2.0.0: `-UpgradeNow` is removed. Use `-Mode Upgrade` instead.
+* `Upgrade-Windows11.ps1` 1.3.0: Failures exit with code 1, and a non-zero exit code from the Installation Assistant is passed through. Every failure previously exited with 0.
+* `Upgrade-Windows11.ps1` 1.3.0: The edition check is an allow-list: Home, Pro, Pro for Workstations and Education, including N variants. All other editions are blocked.
+* `Upgrade-Windows11.ps1` 1.3.0: The free space minimum is 9 GB, Microsoft's published prerequisite for the Installation Assistant, instead of 64 GB.
+* `Upgrade-Windows11.ps1` 1.3.0: Secure Boot must be supported but no longer has to be enabled.
+* `Upgrade-Windows11.ps1` 1.3.0: The installer is saved under `%ProgramFiles%\Upgrade-Windows11`, where standard users cannot replace it, and must be signed by Microsoft.
+* `Upgrade-Windows11.ps1` 1.3.0: `Write-Log` writes to the console and appends to `Upgrade-Windows11.log` in `-UpgradeLogDir`. This replaces the output stream and `%TEMP%` logging introduced on 2026-12-07 for this script only.
+
+### Fixed
+
+* `Upgrade-Windows11.ps1` 1.3.1: Windows 10 version 2004 (build 19041) is accepted. It was rejected by a version comparison error.
+* `Upgrade-Windows11.ps1` 1.3.0: A failed edition or ESU query stops the script instead of being ignored.
+
+### Compatibility
+
+* Anything that calls `Upgrade-Windows11.ps1 -UpgradeNow` fails with a parameter error from 2.0.0. Change it to `-Mode Upgrade`.
+* Callers that treated every run as successful will now see exit code 1 when a check or step fails.
+
 ## 2026-12-23
 
 ### Added
