@@ -55,7 +55,7 @@ the Windows 11 upgrade in quiet mode. This is useful for testing or on machines
 that are known to be compatible.
 .NOTES
 Author:         Chris Stone
-Version:        1.3.0
+Version:        1.3.1
 Exit Code:      0 = success, 1 = a check or step failed. With -UpgradeNow, a non-zero exit code from the
                 Installation Assistant is passed through.
 Dependencies:   This script requires the following functions to be defined in the same scope:
@@ -248,17 +248,15 @@ function Test-Win11Readiness {
 	# 0=name of check, 1=attribute checked, 2=value, 3=unit of the value, 4=PASS/FAIL/UNDETERMINED
 	$logFormatWithUnit = '{0}: {1}={2}{3} :: {4}; '
 
-	# 0=name of check.
-	$logFormatReturnReason = '{0}, '
-
 	# 0=exception.
 	$logFormatException = '{0}; '
 
 	# 0=name of check, 1= attribute checked and its value, 2=PASS/FAIL/UNDETERMINED
 	$logFormatWithBlob = '{0}: {1} :: {2}; '
 
+	# returnReason is a list of plain-language problems, one per failed or incomplete check.
 	# return returnCode is -1 when an exception is thrown. 1 if the value does not meet requirements. 0 if successful. -2 default, script didn't run.
-	$outObject = @{ returnCode = -2; returnResult = $FAILED_TO_RUN_STRING; returnReason = ""; logging = "" }
+	$outObject = @{ returnCode = -2; returnResult = $FAILED_TO_RUN_STRING; returnReason = @(); logging = "" }
 
 	# NOT CAPABLE(1) state takes precedence over UNDETERMINED(-1) state
 	function Private:UpdateReturnCode {
@@ -295,17 +293,18 @@ function Test-Win11Readiness {
 
 		if ($productType -ne 1) {
 			$outObject.returnCode = 1
-			$outObject.returnReason = $logFormatReturnReason -f 'OS ProductType'
+			$outObject.returnReason += "$installedOs is not a workstation edition of Windows."
 			$outObject.logging += $logFormatWithBlob -f 'OS ProductType', "Installed OS '$installedOs' (ProductType=$productType) is not a Workstation", $FAIL_STRING
 			return $outObject
 		} elseif ($installedOs -imatch "Windows 7") {
 			$outObject.returnCode = 1
-			$outObject.returnReason = $logFormatReturnReason -f 'OS ProductType'
+			$outObject.returnReason += "$installedOs cannot be upgraded directly to Windows 11."
 			$outObject.logging += $logFormatWithBlob -f 'OS ProductType', "Installed OS '$installedOs' is not supported", $FAIL_STRING
 			return $outObject
 		}
 	} catch {
 		$outObject.returnCode = -1
+		$outObject.returnReason += "The Windows product type could not be checked: $($_.Exception.Message)"
 		$outObject.logging += $logFormatWithBlob -f 'OS ProductType', $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		return $outObject
@@ -478,11 +477,11 @@ using System.Runtime.InteropServices;
 		$freeSpaceGB = (Get-CimInstance -Class Win32_LogicalDisk -Filter "DeviceID='$($osDrive.SystemDrive)'" | Select-Object @{Name = "FreeSpaceGB"; Expression = { $_.FreeSpace / 1GB -as [int] } }).FreeSpaceGB
 		if ($null -eq $osDriveSize) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += "Storage, "
+			$outObject.returnReason += "The size of the system disk could not be read."
 			$outObject.logging += "Storage: Storage is null :: FAIL; "
 		} elseif ($osDriveSize.SizeGB -lt $MinOSDiskSizeGB) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += "Storage, "
+			$outObject.returnReason += "The system disk is $($osDriveSize.SizeGB) GB; at least $MinOSDiskSizeGB GB is required."
 			$outObject.logging += "Storage: OSDiskSize=$($osDriveSize.SizeGB)GB :: FAIL; "
 		} else {
 			$outObject.logging += "Storage: OSDiskSize=$($osDriveSize.SizeGB)GB :: PASS; "
@@ -490,6 +489,7 @@ using System.Runtime.InteropServices;
 		}
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The size of the system disk could not be checked: $($_.Exception.Message)"
 		$outObject.logging += "Storage: OSDiskSize=Undetermined :: UNDETERMINED; "
 		$outObject.logging += "$($_.Exception.GetType().Name) $($_.Exception.Message); "
 	}
@@ -502,11 +502,11 @@ using System.Runtime.InteropServices;
 
 		if ($null -eq $freeSpaceGB) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += "Free Space, "
+			$outObject.returnReason += "The free space on the system disk could not be read."
 			$outObject.logging += "FreeSpace: FreeSpace is null :: FAIL; "
 		} elseif ($freeSpaceGB -lt $MinFreeSpaceGB) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += "Free Space, "
+			$outObject.returnReason += "The system disk has $freeSpaceGB GB free; at least $MinFreeSpaceGB GB is required."
 			$outObject.logging += "FreeSpace: FreeSpace=$($freeSpaceGB)GB, minimum is $($MinFreeSpaceGB)GB :: FAIL; "
 		} else {
 			$outObject.logging += "FreeSpace: FreeSpace=$($freeSpaceGB)GB :: PASS; "
@@ -514,6 +514,7 @@ using System.Runtime.InteropServices;
 		}
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The free space on the system disk could not be checked: $($_.Exception.Message)"
 		$outObject.logging += "FreeSpace: FreeSpace=Undetermined :: UNDETERMINED; "
 		$outObject.logging += "$($_.Exception.GetType().Name) $($_.Exception.Message); "
 	}
@@ -524,12 +525,12 @@ using System.Runtime.InteropServices;
 
 		if ($null -eq $memory) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += $logFormatReturnReason -f $MEMORY_STRING
+			$outObject.returnReason += "The amount of memory could not be read."
 			$outObject.logging += $logFormatWithBlob -f $MEMORY_STRING, "Memory is null", $FAIL_STRING
 			$exitCode = 1
 		} elseif ($memory.SizeGB -lt $MinMemoryGB) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += $logFormatReturnReason -f $MEMORY_STRING
+			$outObject.returnReason += "The PC has $($memory.SizeGB) GB of memory; at least $MinMemoryGB GB is required."
 			$outObject.logging += $logFormatWithUnit -f $MEMORY_STRING, $SYSTEM_MEMORY_STRING, ($memory.SizeGB), $GB_UNIT_STRING, $FAIL_STRING
 			$exitCode = 1
 		} else {
@@ -538,6 +539,7 @@ using System.Runtime.InteropServices;
 		}
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The amount of memory could not be checked: $($_.Exception.Message)"
 		$outObject.logging += $logFormat -f $MEMORY_STRING, $SYSTEM_MEMORY_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		$exitCode = 1
@@ -549,7 +551,7 @@ using System.Runtime.InteropServices;
 
 		if ($null -eq $tpm) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += $logFormatReturnReason -f $TPM_STRING
+			$outObject.returnReason += "No TPM information was returned; TPM 2.0 is required."
 			$outObject.logging += $logFormatWithBlob -f $TPM_STRING, "TPM is null", $FAIL_STRING
 			$exitCode = 1
 		} elseif ($tpm.TpmPresent) {
@@ -557,12 +559,12 @@ using System.Runtime.InteropServices;
 
 			if ($null -eq $tpmVersion.SpecVersion) {
 				UpdateReturnCode -ReturnCode 1
-				$outObject.returnReason += $logFormatReturnReason -f $TPM_STRING
+				$outObject.returnReason += "The TPM version could not be read; TPM 2.0 is required."
 				$outObject.logging += $logFormat -f $TPM_STRING, $TPM_VERSION_STRING, "null", $FAIL_STRING
 				$exitCode = 1
 			} elseif (($tpmVersion.SpecVersion.Split(",")[0] -as [int]) -lt 2) {
 				UpdateReturnCode -ReturnCode 1
-				$outObject.returnReason += $logFormatReturnReason -f $TPM_STRING
+				$outObject.returnReason += "The TPM is version $($tpmVersion.SpecVersion.Split(',')[0]); version 2.0 is required."
 				$outObject.logging += $logFormat -f $TPM_STRING, $TPM_VERSION_STRING, ($tpmVersion.SpecVersion), $FAIL_STRING
 				$exitCode = 1
 			} else {
@@ -572,17 +574,19 @@ using System.Runtime.InteropServices;
 		} else {
 			if ($tpm.GetType().Name -eq "String") {
 				UpdateReturnCode -ReturnCode -1
+				$outObject.returnReason += "The TPM could not be checked: $tpm"
 				$outObject.logging += $logFormat -f $TPM_STRING, $TPM_VERSION_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 				$outObject.logging += $logFormatException -f $tpm
 			} else {
 				UpdateReturnCode -ReturnCode 1
-				$outObject.returnReason += $logFormatReturnReason -f $TPM_STRING
+				$outObject.returnReason += "No TPM was found; TPM 2.0 is required. It may be turned off in the firmware (BIOS/UEFI) settings."
 				$outObject.logging += $logFormat -f $TPM_STRING, $TPM_VERSION_STRING, ($tpm.TpmPresent), $FAIL_STRING
 			}
 			$exitCode = 1
 		}
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The TPM could not be checked: $($_.Exception.Message)"
 		$outObject.logging += $logFormat -f $TPM_STRING, $TPM_VERSION_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		$exitCode = 1
@@ -595,13 +599,16 @@ using System.Runtime.InteropServices;
 		if ($null -eq $cpuDetails) {
 			UpdateReturnCode -ReturnCode 1
 			$exitCode = 1
-			$outObject.returnReason += $logFormatReturnReason -f $PROCESSOR_STRING
+			$outObject.returnReason += "The processor details could not be read."
 			$outObject.logging += $logFormatWithBlob -f $PROCESSOR_STRING, "CpuDetails is null", $FAIL_STRING
 		} else {
 			$processorCheckFailed = $false
+			$CpuProblems = @()
+			$CpuName = ([string]$cpuDetails.Name).Trim()
 
 			# AddressWidth
 			if ($null -eq $cpuDetails.AddressWidth -or $cpuDetails.AddressWidth -ne $RequiredAddressWidth) {
+				$CpuProblems += "The processor ($CpuName) or installed Windows is not $RequiredAddressWidth-bit."
 				UpdateReturnCode -ReturnCode 1
 				$processorCheckFailed = $true
 				$exitCode = 1
@@ -609,6 +616,7 @@ using System.Runtime.InteropServices;
 
 			# ClockSpeed is in MHz
 			if ($null -eq $cpuDetails.MaxClockSpeed -or $cpuDetails.MaxClockSpeed -le $MinClockSpeedMHz) {
+				$CpuProblems += "The processor ($CpuName) runs at $($cpuDetails.MaxClockSpeed) MHz; more than $MinClockSpeedMHz MHz is required."
 				UpdateReturnCode -ReturnCode 1;
 				$processorCheckFailed = $true
 				$exitCode = 1
@@ -616,6 +624,7 @@ using System.Runtime.InteropServices;
 
 			# Number of Logical Cores
 			if ($null -eq $cpuDetails.NumberOfLogicalProcessors -or $cpuDetails.NumberOfLogicalProcessors -lt $MinLogicalCores) {
+				$CpuProblems += "The processor ($CpuName) has $($cpuDetails.NumberOfLogicalProcessors) logical core(s); at least $MinLogicalCores are required."
 				UpdateReturnCode -ReturnCode 1
 				$processorCheckFailed = $true
 				$exitCode = 1
@@ -630,13 +639,14 @@ using System.Runtime.InteropServices;
 			$cpuDetailsLog = "{`nAddressWidth=$($cpuDetails.AddressWidth); MaxClockSpeed=$($cpuDetails.MaxClockSpeed); NumberOfLogicalCores=$($cpuDetails.NumberOfLogicalProcessors); Manufacturer=$($cpuDetails.Manufacturer); Caption=$($cpuDetails.Caption); $($cpuFamilyResult.Message)}"
 
 			if (!$cpuFamilyResult.IsValid) {
+				$CpuProblems += "The processor model ($CpuName) is not supported by Windows 11."
 				UpdateReturnCode -ReturnCode 1
 				$processorCheckFailed = $true
 				$exitCode = 1
 			}
 
 			if ($processorCheckFailed) {
-				$outObject.returnReason += $logFormatReturnReason -f $PROCESSOR_STRING
+				$outObject.returnReason += $CpuProblems
 				$outObject.logging += $logFormatWithBlob -f $PROCESSOR_STRING, ($cpuDetailsLog), $FAIL_STRING
 			} else {
 				$outObject.logging += $logFormatWithBlob -f $PROCESSOR_STRING, ($cpuDetailsLog), $PASS_STRING
@@ -645,6 +655,7 @@ using System.Runtime.InteropServices;
 		}
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The processor could not be checked: $($_.Exception.Message)"
 		$outObject.logging += $logFormat -f $PROCESSOR_STRING, $PROCESSOR_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		$exitCode = 1
@@ -666,16 +677,18 @@ using System.Runtime.InteropServices;
 	} catch [System.PlatformNotSupportedException] {
 		# PlatformNotSupportedException "Cmdlet not supported on this platform." - SecureBoot is not supported or is non-UEFI computer.
 		UpdateReturnCode -ReturnCode 1
-		$outObject.returnReason += $logFormatReturnReason -f $SECUREBOOT_STRING
+		$outObject.returnReason += "Secure Boot is not supported. The PC may be starting in legacy BIOS mode instead of UEFI."
 		$outObject.logging += $logFormatWithBlob -f $SECUREBOOT_STRING, $NOT_CAPABLE_STRING, $FAIL_STRING
 		$exitCode = 1
 	} catch [System.UnauthorizedAccessException] {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The Secure Boot capability could not be checked: $($_.Exception.Message)"
 		$outObject.logging += $logFormatWithBlob -f $SECUREBOOT_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		$exitCode = 1
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The Secure Boot capability could not be checked: $($_.Exception.Message)"
 		$outObject.logging += $logFormatWithBlob -f $SECUREBOOT_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		$exitCode = 1
@@ -692,6 +705,7 @@ using System.Runtime.InteropServices;
 				if ($supportedDevices -contains $modelOrSKUCheckLog) {
 					$outObject.logging += $logFormatWithBlob -f $I7_7820HQ_CPU_STRING, $modelOrSKUCheckLog, $PASS_STRING
 					$outObject.returnCode = 0
+					$outObject.returnReason = @()
 					$exitCode = 0
 				}
 			}
@@ -699,6 +713,7 @@ using System.Runtime.InteropServices;
 	} catch {
 		if ($outObject.returnCode -ne 0) {
 			UpdateReturnCode -ReturnCode -1
+			$outObject.returnReason += "The PC model could not be checked: $($_.Exception.Message)"
 			$outObject.logging += $logFormatWithBlob -f $I7_7820HQ_CPU_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 			$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 			$exitCode = 1
@@ -709,7 +724,7 @@ using System.Runtime.InteropServices;
 	#>Check if os version Windows 10 2004 or higher
 	$osCheckLog = ""
 	try {
-		$targetVersion = [version]"10.0.19041.0"
+		$targetVersion = [version]"10.0.19041" # No revision: Win32_OperatingSystem omits it, and 10.0.19041 -lt 10.0.19041.0
 		$os = Get-CimInstance -Class Win32_OperatingSystem
 		$version = [version]$os.Version
 		if ($null -ne $os) {
@@ -718,7 +733,7 @@ using System.Runtime.InteropServices;
 				UpdateReturnCode -ReturnCode 0
 			} else {
 				$osCheckLog = $logFormat -f $OS_VERSION_STRING, $OS_VERSION, "$($os.Caption) - $($os.Version)", $FAIL_STRING
-				$outObject.returnReason += $logFormatReturnReason -f $OS_VERSION_STRING
+				$outObject.returnReason += "Windows version $($os.Version) is too old; Windows 10 version 2004 ($targetVersion) or later is required."
 				UpdateReturnCode -ReturnCode 1
 				$exitCode = 1
 			}
@@ -726,6 +741,7 @@ using System.Runtime.InteropServices;
 
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The Windows version could not be checked: $($_.Exception.Message)"
 		$osCheckLog += $logFormatWithBlob -f $OS_VERSION_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$osCheckLog += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		$exitCode = 1
@@ -778,9 +794,10 @@ if (-not $SkipReadinessCheck.IsPresent) {
 	}
 	Write-Log -Message ('  Details: {0}' -f ($r.logging -replace '\s*[\r\n]+\s*', ' ')) -Level INFO
 	if ($r.returnCode -ne 0) {
-		$Reason = ([string]$r.returnReason).Trim(', ')
-		if (-not $Reason) { $Reason = 'One or more checks could not be completed; see the details above' }
-		Write-Log -Message ('Hardware readiness check failed with code {0}. {1}' -f $r.returnCode, $Reason) -Level ERROR
+		foreach ($Reason in $r.returnReason) {
+			Write-Log -Message ('  [FAIL] {0}' -f $Reason) -Level ERROR
+		}
+		Write-Log -Message ('This PC did not pass the Windows 11 readiness check: {0} problem(s) found (code {1}). Nothing was installed.' -f @($r.returnReason).Count, $r.returnCode) -Level ERROR
 		Exit-Script -Code 1
 		return
 	}
@@ -802,12 +819,12 @@ if (-not $SkipSKUCheck.IsPresent) {
 	try {
 		$OS = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop
 	} catch {
-		Write-Log -Message ('Checking Operating System SKU failed. Error: {0}' -f $_.Exception.Message) -Level ERROR
+		Write-Log -Message ('The Windows edition could not be checked. Use -SkipSKUCheck to override. Error: {0}' -f $_.Exception.Message) -Level ERROR
 		Exit-Script -Code 1
 		return
 	}
 	if ($OS.OperatingSystemSKU -notin $AllowedSKUs) {
-		Write-Log -Message ('Operating System SKU {0} ({1}) is not in the list of editions to upgrade.' -f $OS.OperatingSystemSKU, $OS.Caption) -Level ERROR
+		Write-Log -Message ('This Windows edition is not allowed: {0} (SKU {1}). Allowed editions are Home, Pro, Pro for Workstations and Education. Use -SkipSKUCheck to override.' -f $OS.Caption, $OS.OperatingSystemSKU) -Level ERROR
 		Exit-Script -Code 1
 		return
 	}
@@ -822,12 +839,12 @@ if (-not $SkipESUCheck.IsPresent) {
 	try {
 		$licenseProduct = Get-CimInstance -ClassName SoftwareLicensingProduct -Property ("ID", "ApplicationId", "PartialProductKey", "LicenseIsAddon", "Description", "Name", "LicenseStatus", "VLActivationTypeEnabled") -Filter 'PartialProductKey <> null AND ApplicationId = "55c92734-d682-4d71-983e-d6ec3f16059f"' -ErrorAction Stop | Where-Object { ($_.Name -match 'ESU') -and ($_.LicenseStatus -eq 1) }
 		if ($null -ne $licenseProduct) {
-			Write-Log -Message ('An active Windows ESU license was found. License ID: {0}' -f (@($licenseProduct).ID -join ', ')) -Level ERROR
+			Write-Log -Message ('This PC has an active Windows 10 Extended Security Updates (ESU) license, which blocks the upgrade. Use -SkipESUCheck to override. License ID: {0}' -f (@($licenseProduct).ID -join ', ')) -Level ERROR
 			Exit-Script -Code 1
 			return
 		}
 	} catch {
-		Write-Log -Message ('Checking Operating System ESU failed. Error: {0}' -f $_.Exception.Message) -Level ERROR
+		Write-Log -Message ('The Windows 10 ESU license could not be checked. Use -SkipESUCheck to override. Error: {0}' -f $_.Exception.Message) -Level ERROR
 		Exit-Script -Code 1
 		return
 	}
