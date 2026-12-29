@@ -7,14 +7,17 @@ It is designed to be run as an administrator.
 
 The script will:
 1. Check for Administrator privileges.
-2. Create a log directory at 'C:\Temp\UpgradeLog'.
+2. Create the log directory ('C:\Temp\UpgradeLog' unless -UpgradeLogDir is specified).
 3. Run a hardware readiness check (unless -SkipReadinessCheck is used).
-4. Resolve the download URL and download the Windows 11 Installation Assistant to the temp folder.
-5. Either execute the upgrade immediately (if -UpgradeNow is specified) or create a public desktop shortcut
+4. Check that the Windows edition is Home, Pro, Pro for Workstations or Education (unless -SkipSKUCheck is used).
+5. Check that there is no active Windows 10 Extended Security Updates (ESU) license (unless -SkipESUCheck is used).
+6. Download the Windows 11 Installation Assistant to '%ProgramFiles%\Upgrade-Windows11' and verify that it
+   is signed by Microsoft.
+7. Either execute the upgrade immediately (if -UpgradeNow is specified) or create a public desktop shortcut
    for a user to run the upgrade manually.
 
-The upgrade is run quietly and will copy its logs to 'C:\Temp\UpgradeLog'.
-This script's own log is appended to '$env:TEMP\Upgrade-Windows11.log' (C:\Windows\Temp when run as SYSTEM).
+The upgrade is run quietly and will copy its logs to the log directory. This script's own
+messages are appended to 'Upgrade-Windows11.log' in the same directory.
 .PARAMETER UpgradeNow
 A switch parameter that, if present, causes the script to immediately execute the
 Windows 11 Installation Assistant in quiet mode.
@@ -22,7 +25,14 @@ If this parameter is omitted, the script will instead create a 'Upgrade Windows'
 on the public desktop (C:\Users\Public\Desktop).
 .PARAMETER SkipReadinessCheck
 A switch parameter that, if present, skips the Windows 11 hardware readiness check
-(which is performed by the Check-Win11Readiness function).
+(which is performed by the Test-Win11Readiness function).
+.PARAMETER SkipSKUCheck
+A switch parameter that, if present, skips the Windows edition (SKU) check.
+.PARAMETER SkipESUCheck
+A switch parameter that, if present, skips the check for an active ESU license.
+.PARAMETER UpgradeLogDir
+The directory for this script's log file and the logs copied by the Installation Assistant.
+It is created if it does not exist. Defaults to 'C:\Temp\UpgradeLog'.
 .EXAMPLE
     .\Upgrade-Windows11.ps1
 
@@ -45,7 +55,9 @@ the Windows 11 upgrade in quiet mode. This is useful for testing or on machines
 that are known to be compatible.
 .NOTES
 Author:         Chris Stone
-Version:        1.3.0
+Version:        1.3.1
+Exit Code:      0 = success, 1 = a check or step failed. With -UpgradeNow, a non-zero exit code from the
+                Installation Assistant is passed through.
 Dependencies:   This script requires the following functions to be defined in the same scope:
                 - Test-Win11Readiness
                 - Resolve-UrlFinalFileName
@@ -54,7 +66,6 @@ Signing:        This file previously carried an embedded Authenticode signature 
                 the script body invalidates that signature (PowerShell's signing model covers the
                 whole file), so the block was removed rather than left stale/HashMismatch. Re-sign
                 before distributing under an AllSigned/RemoteSigned execution policy that requires it.
-Changelog:      1.3.0 - Write-Log now emits to the pipeline (RMM-visible) and appends to $LogFile in TEMP. Removed ColorMap.
 .LINK
 Based on the Microsoft HardwareReadiness script.
 #>
@@ -64,41 +75,57 @@ param(
 	[switch]$UpgradeNow,
 	[switch]$SkipReadinessCheck,
 	[switch]$SkipSKUCheck,
-	[switch]$SkipESUCheck
+	[switch]$SkipESUCheck,
+	[ValidateNotNullOrEmpty()]
+	[string]$UpgradeLogDir = 'C:\Temp\UpgradeLog'
 )
-
-$LogFile = Join-Path $env:TEMP 'Upgrade-Windows11.log'   # Appended each run. Empty string = no file.
 
 #region --- Helper Functions ---
 
-<#
-    Logging. Emits to the pipeline (Write-Output) so any RMM capture method
-    sees it, and appends to $LogFile when set. Because it writes to the
-    pipeline, its output becomes part of the caller's return value.
-    Never call this inside a function whose return value is used.
-#>
 function Write-Log {
 	param(
 		[Parameter(Mandatory = $true)]
 		[string]$Message,
 		[ValidateSet('VERBOSE', 'INFO', 'WARN', 'ERROR')]
-		[string]$Level = 'INFO'
+		[string]$Level = 'INFO',
+		[hashtable]$ColorMap = @{
+			VERBOSE = 'DarkGray'
+			INFO    = 'Green'
+			WARN    = 'Yellow'
+			ERROR   = 'Red'
+		},
+		[string]$LogDir = $UpgradeLogDir,
+		[string]$LogFileName = 'Upgrade-Windows11.log'
 	)
-	$FormattedMessage = "$(Get-Date -Format 's') [$Level] $Message"
-	if ($LogFile) {
-		try {
-			$LogDir = Split-Path -Path $LogFile -Parent
-			if (-not (Test-Path -LiteralPath $LogDir)) {
-				New-Item -Path $LogDir -ItemType Directory -Force | Out-Null
-			}
-			Add-Content -LiteralPath $LogFile -Value $FormattedMessage -Encoding UTF8 -ErrorAction Stop
-		} catch {
-			# Log file is best effort; never fail the run over it.
-		}
+	$FormattedMessage = ('{0} [{1}] {2}' -f (Get-Date -Format 's'), $Level, $Message)
+
+	if ([Environment]::GetCommandLineArgs() -match '^-noni') {
+		[Console]::WriteLine($FormattedMessage)
+	} else {
+		Write-Host $FormattedMessage -ForegroundColor $ColorMap[$Level]
 	}
-	Write-Output $FormattedMessage
+
+	# A logging failure is reported but must never stop the upgrade
+	try {
+		if (-not (Test-Path -LiteralPath $LogDir -PathType Container)) {
+			New-Item -Path $LogDir -ItemType Directory -Force -ErrorAction Stop | Out-Null
+		}
+		Add-Content -LiteralPath (Join-Path -Path $LogDir -ChildPath $LogFileName -ErrorAction Stop) -Value $FormattedMessage -Encoding UTF8 -ErrorAction Stop
+	} catch {
+		Write-Warning -Message ('Could not write to log file in {0}: {1}' -f $LogDir, $_.Exception.Message)
+	}
 }
 
+function Exit-Script {
+	# Reports the exit code to the caller. 'exit' is only used when running from a file, because it would
+	# close a pasted or in-process session; always follow a call to this function with 'return'.
+	param(
+		[Parameter(Mandatory = $true)]
+		[int]$Code
+	)
+	$global:LASTEXITCODE = $Code
+	if ($PSCommandPath) { exit $Code }
+}
 
 function Resolve-UrlFinalFileName {
 	<#
@@ -178,11 +205,13 @@ function Resolve-UrlFinalFileName {
 #=============================================================================================================================
 
 function Test-Win11Readiness {
-
+	[CmdletBinding()]
+	param()
 
 	$exitCode = 0
 
 	[int]$MinOSDiskSizeGB = 64
+	[int]$MinFreeSpaceGB = 9 # Published prerequisite of the Installation Assistant
 	[int]$MinMemoryGB = 4
 	[Uint32]$MinClockSpeedMHz = 1000
 	[Uint32]$MinLogicalCores = 2
@@ -219,17 +248,15 @@ function Test-Win11Readiness {
 	# 0=name of check, 1=attribute checked, 2=value, 3=unit of the value, 4=PASS/FAIL/UNDETERMINED
 	$logFormatWithUnit = '{0}: {1}={2}{3} :: {4}; '
 
-	# 0=name of check.
-	$logFormatReturnReason = '{0}, '
-
 	# 0=exception.
 	$logFormatException = '{0}; '
 
 	# 0=name of check, 1= attribute checked and its value, 2=PASS/FAIL/UNDETERMINED
 	$logFormatWithBlob = '{0}: {1} :: {2}; '
 
+	# returnReason is a list of plain-language problems, one per failed or incomplete check.
 	# return returnCode is -1 when an exception is thrown. 1 if the value does not meet requirements. 0 if successful. -2 default, script didn't run.
-	$outObject = @{ returnCode = -2; returnResult = $FAILED_TO_RUN_STRING; returnReason = ""; logging = "" }
+	$outObject = @{ returnCode = -2; returnResult = $FAILED_TO_RUN_STRING; returnReason = @(); logging = "" }
 
 	# NOT CAPABLE(1) state takes precedence over UNDETERMINED(-1) state
 	function Private:UpdateReturnCode {
@@ -266,17 +293,18 @@ function Test-Win11Readiness {
 
 		if ($productType -ne 1) {
 			$outObject.returnCode = 1
-			$outObject.returnReason = $logFormatReturnReason -f 'OS ProductType'
+			$outObject.returnReason += "$installedOs is not a workstation edition of Windows."
 			$outObject.logging += $logFormatWithBlob -f 'OS ProductType', "Installed OS '$installedOs' (ProductType=$productType) is not a Workstation", $FAIL_STRING
 			return $outObject
 		} elseif ($installedOs -imatch "Windows 7") {
 			$outObject.returnCode = 1
-			$outObject.returnReason = $logFormatReturnReason -f 'OS ProductType'
+			$outObject.returnReason += "$installedOs cannot be upgraded directly to Windows 11."
 			$outObject.logging += $logFormatWithBlob -f 'OS ProductType', "Installed OS '$installedOs' is not supported", $FAIL_STRING
 			return $outObject
 		}
 	} catch {
 		$outObject.returnCode = -1
+		$outObject.returnReason += "The Windows product type could not be checked: $($_.Exception.Message)"
 		$outObject.logging += $logFormatWithBlob -f 'OS ProductType', $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		return $outObject
@@ -449,11 +477,11 @@ using System.Runtime.InteropServices;
 		$freeSpaceGB = (Get-CimInstance -Class Win32_LogicalDisk -Filter "DeviceID='$($osDrive.SystemDrive)'" | Select-Object @{Name = "FreeSpaceGB"; Expression = { $_.FreeSpace / 1GB -as [int] } }).FreeSpaceGB
 		if ($null -eq $osDriveSize) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += "Storage, "
+			$outObject.returnReason += "The size of the system disk could not be read."
 			$outObject.logging += "Storage: Storage is null :: FAIL; "
 		} elseif ($osDriveSize.SizeGB -lt $MinOSDiskSizeGB) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += "Storage, "
+			$outObject.returnReason += "The system disk is $($osDriveSize.SizeGB) GB; at least $MinOSDiskSizeGB GB is required."
 			$outObject.logging += "Storage: OSDiskSize=$($osDriveSize.SizeGB)GB :: FAIL; "
 		} else {
 			$outObject.logging += "Storage: OSDiskSize=$($osDriveSize.SizeGB)GB :: PASS; "
@@ -461,6 +489,7 @@ using System.Runtime.InteropServices;
 		}
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The size of the system disk could not be checked: $($_.Exception.Message)"
 		$outObject.logging += "Storage: OSDiskSize=Undetermined :: UNDETERMINED; "
 		$outObject.logging += "$($_.Exception.GetType().Name) $($_.Exception.Message); "
 	}
@@ -473,19 +502,20 @@ using System.Runtime.InteropServices;
 
 		if ($null -eq $freeSpaceGB) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += "Storage, "
-			$outObject.logging += "Storage: Storage is null :: FAIL; "
-		} elseif ($freeSpaceGB -lt $MinOSDiskSizeGB) {
+			$outObject.returnReason += "The free space on the system disk could not be read."
+			$outObject.logging += "FreeSpace: FreeSpace is null :: FAIL; "
+		} elseif ($freeSpaceGB -lt $MinFreeSpaceGB) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += "Free Space, "
-			$outObject.logging += "Free Space: Less than 64GB :: FAIL; "
+			$outObject.returnReason += "The system disk has $freeSpaceGB GB free; at least $MinFreeSpaceGB GB is required."
+			$outObject.logging += "FreeSpace: FreeSpace=$($freeSpaceGB)GB, minimum is $($MinFreeSpaceGB)GB :: FAIL; "
 		} else {
 			$outObject.logging += "FreeSpace: FreeSpace=$($freeSpaceGB)GB :: PASS; "
 			UpdateReturnCode -ReturnCode 0
 		}
 	} catch {
 		UpdateReturnCode -ReturnCode -1
-		$outObject.logging += "Storage: OSDiskSize=Undetermined :: UNDETERMINED; "
+		$outObject.returnReason += "The free space on the system disk could not be checked: $($_.Exception.Message)"
+		$outObject.logging += "FreeSpace: FreeSpace=Undetermined :: UNDETERMINED; "
 		$outObject.logging += "$($_.Exception.GetType().Name) $($_.Exception.Message); "
 	}
 
@@ -495,12 +525,12 @@ using System.Runtime.InteropServices;
 
 		if ($null -eq $memory) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += $logFormatReturnReason -f $MEMORY_STRING
+			$outObject.returnReason += "The amount of memory could not be read."
 			$outObject.logging += $logFormatWithBlob -f $MEMORY_STRING, "Memory is null", $FAIL_STRING
 			$exitCode = 1
 		} elseif ($memory.SizeGB -lt $MinMemoryGB) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += $logFormatReturnReason -f $MEMORY_STRING
+			$outObject.returnReason += "The PC has $($memory.SizeGB) GB of memory; at least $MinMemoryGB GB is required."
 			$outObject.logging += $logFormatWithUnit -f $MEMORY_STRING, $SYSTEM_MEMORY_STRING, ($memory.SizeGB), $GB_UNIT_STRING, $FAIL_STRING
 			$exitCode = 1
 		} else {
@@ -509,6 +539,7 @@ using System.Runtime.InteropServices;
 		}
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The amount of memory could not be checked: $($_.Exception.Message)"
 		$outObject.logging += $logFormat -f $MEMORY_STRING, $SYSTEM_MEMORY_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		$exitCode = 1
@@ -520,7 +551,7 @@ using System.Runtime.InteropServices;
 
 		if ($null -eq $tpm) {
 			UpdateReturnCode -ReturnCode 1
-			$outObject.returnReason += $logFormatReturnReason -f $TPM_STRING
+			$outObject.returnReason += "No TPM information was returned; TPM 2.0 is required."
 			$outObject.logging += $logFormatWithBlob -f $TPM_STRING, "TPM is null", $FAIL_STRING
 			$exitCode = 1
 		} elseif ($tpm.TpmPresent) {
@@ -528,15 +559,12 @@ using System.Runtime.InteropServices;
 
 			if ($null -eq $tpmVersion.SpecVersion) {
 				UpdateReturnCode -ReturnCode 1
-				$outObject.returnReason += $logFormatReturnReason -f $TPM_STRING
+				$outObject.returnReason += "The TPM version could not be read; TPM 2.0 is required."
 				$outObject.logging += $logFormat -f $TPM_STRING, $TPM_VERSION_STRING, "null", $FAIL_STRING
 				$exitCode = 1
-			}
-
-			$majorVersion = $tpmVersion.SpecVersion.Split(",")[0] -as [int]
-			if ($majorVersion -lt 2) {
+			} elseif (($tpmVersion.SpecVersion.Split(",")[0] -as [int]) -lt 2) {
 				UpdateReturnCode -ReturnCode 1
-				$outObject.returnReason += $logFormatReturnReason -f $TPM_STRING
+				$outObject.returnReason += "The TPM is version $($tpmVersion.SpecVersion.Split(',')[0]); version 2.0 is required."
 				$outObject.logging += $logFormat -f $TPM_STRING, $TPM_VERSION_STRING, ($tpmVersion.SpecVersion), $FAIL_STRING
 				$exitCode = 1
 			} else {
@@ -546,17 +574,19 @@ using System.Runtime.InteropServices;
 		} else {
 			if ($tpm.GetType().Name -eq "String") {
 				UpdateReturnCode -ReturnCode -1
+				$outObject.returnReason += "The TPM could not be checked: $tpm"
 				$outObject.logging += $logFormat -f $TPM_STRING, $TPM_VERSION_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 				$outObject.logging += $logFormatException -f $tpm
 			} else {
 				UpdateReturnCode -ReturnCode 1
-				$outObject.returnReason += $logFormatReturnReason -f $TPM_STRING
+				$outObject.returnReason += "No TPM was found; TPM 2.0 is required. It may be turned off in the firmware (BIOS/UEFI) settings."
 				$outObject.logging += $logFormat -f $TPM_STRING, $TPM_VERSION_STRING, ($tpm.TpmPresent), $FAIL_STRING
 			}
 			$exitCode = 1
 		}
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The TPM could not be checked: $($_.Exception.Message)"
 		$outObject.logging += $logFormat -f $TPM_STRING, $TPM_VERSION_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		$exitCode = 1
@@ -569,13 +599,16 @@ using System.Runtime.InteropServices;
 		if ($null -eq $cpuDetails) {
 			UpdateReturnCode -ReturnCode 1
 			$exitCode = 1
-			$outObject.returnReason += $logFormatReturnReason -f $PROCESSOR_STRING
+			$outObject.returnReason += "The processor details could not be read."
 			$outObject.logging += $logFormatWithBlob -f $PROCESSOR_STRING, "CpuDetails is null", $FAIL_STRING
 		} else {
 			$processorCheckFailed = $false
+			$CpuProblems = @()
+			$CpuName = ([string]$cpuDetails.Name).Trim()
 
 			# AddressWidth
 			if ($null -eq $cpuDetails.AddressWidth -or $cpuDetails.AddressWidth -ne $RequiredAddressWidth) {
+				$CpuProblems += "The processor ($CpuName) or installed Windows is not $RequiredAddressWidth-bit."
 				UpdateReturnCode -ReturnCode 1
 				$processorCheckFailed = $true
 				$exitCode = 1
@@ -583,6 +616,7 @@ using System.Runtime.InteropServices;
 
 			# ClockSpeed is in MHz
 			if ($null -eq $cpuDetails.MaxClockSpeed -or $cpuDetails.MaxClockSpeed -le $MinClockSpeedMHz) {
+				$CpuProblems += "The processor ($CpuName) runs at $($cpuDetails.MaxClockSpeed) MHz; more than $MinClockSpeedMHz MHz is required."
 				UpdateReturnCode -ReturnCode 1;
 				$processorCheckFailed = $true
 				$exitCode = 1
@@ -590,6 +624,7 @@ using System.Runtime.InteropServices;
 
 			# Number of Logical Cores
 			if ($null -eq $cpuDetails.NumberOfLogicalProcessors -or $cpuDetails.NumberOfLogicalProcessors -lt $MinLogicalCores) {
+				$CpuProblems += "The processor ($CpuName) has $($cpuDetails.NumberOfLogicalProcessors) logical core(s); at least $MinLogicalCores are required."
 				UpdateReturnCode -ReturnCode 1
 				$processorCheckFailed = $true
 				$exitCode = 1
@@ -604,13 +639,14 @@ using System.Runtime.InteropServices;
 			$cpuDetailsLog = "{`nAddressWidth=$($cpuDetails.AddressWidth); MaxClockSpeed=$($cpuDetails.MaxClockSpeed); NumberOfLogicalCores=$($cpuDetails.NumberOfLogicalProcessors); Manufacturer=$($cpuDetails.Manufacturer); Caption=$($cpuDetails.Caption); $($cpuFamilyResult.Message)}"
 
 			if (!$cpuFamilyResult.IsValid) {
+				$CpuProblems += "The processor model ($CpuName) is not supported by Windows 11."
 				UpdateReturnCode -ReturnCode 1
 				$processorCheckFailed = $true
 				$exitCode = 1
 			}
 
 			if ($processorCheckFailed) {
-				$outObject.returnReason += $logFormatReturnReason -f $PROCESSOR_STRING
+				$outObject.returnReason += $CpuProblems
 				$outObject.logging += $logFormatWithBlob -f $PROCESSOR_STRING, ($cpuDetailsLog), $FAIL_STRING
 			} else {
 				$outObject.logging += $logFormatWithBlob -f $PROCESSOR_STRING, ($cpuDetailsLog), $PASS_STRING
@@ -619,6 +655,7 @@ using System.Runtime.InteropServices;
 		}
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The processor could not be checked: $($_.Exception.Message)"
 		$outObject.logging += $logFormat -f $PROCESSOR_STRING, $PROCESSOR_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		$exitCode = 1
@@ -630,28 +667,28 @@ using System.Runtime.InteropServices;
 		$outObject.logging += $logFormatWithBlob -f $SECUREBOOT_STRING, $CAPABLE_STRING, $PASS_STRING
 		UpdateReturnCode -ReturnCode 0
 
-		# SecureBooot Enable
+		# Windows 11 requires Secure Boot capability only, so a disabled state is just noted
 		if ($isSecureBootEnabled) {
-			$outObject.logging += "Secure Boot is enabled :: PASS"
-			UpdateReturnCode -ReturnCode 0
+			$outObject.logging += "SecureBoot: Enabled; "
 		} else {
-			$outObject.logging += "Secure Boot is not enabled :: FAIL"
-			UpdateReturnCode -ReturnCode 1
+			$outObject.logging += "SecureBoot: Not enabled (not required) :: WARN; "
 		}
 
 	} catch [System.PlatformNotSupportedException] {
 		# PlatformNotSupportedException "Cmdlet not supported on this platform." - SecureBoot is not supported or is non-UEFI computer.
 		UpdateReturnCode -ReturnCode 1
-		$outObject.returnReason += $logFormatReturnReason -f $SECUREBOOT_STRING
+		$outObject.returnReason += "Secure Boot is not supported. The PC may be starting in legacy BIOS mode instead of UEFI."
 		$outObject.logging += $logFormatWithBlob -f $SECUREBOOT_STRING, $NOT_CAPABLE_STRING, $FAIL_STRING
 		$exitCode = 1
 	} catch [System.UnauthorizedAccessException] {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The Secure Boot capability could not be checked: $($_.Exception.Message)"
 		$outObject.logging += $logFormatWithBlob -f $SECUREBOOT_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		$exitCode = 1
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The Secure Boot capability could not be checked: $($_.Exception.Message)"
 		$outObject.logging += $logFormatWithBlob -f $SECUREBOOT_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		$exitCode = 1
@@ -668,6 +705,7 @@ using System.Runtime.InteropServices;
 				if ($supportedDevices -contains $modelOrSKUCheckLog) {
 					$outObject.logging += $logFormatWithBlob -f $I7_7820HQ_CPU_STRING, $modelOrSKUCheckLog, $PASS_STRING
 					$outObject.returnCode = 0
+					$outObject.returnReason = @()
 					$exitCode = 0
 				}
 			}
@@ -675,6 +713,7 @@ using System.Runtime.InteropServices;
 	} catch {
 		if ($outObject.returnCode -ne 0) {
 			UpdateReturnCode -ReturnCode -1
+			$outObject.returnReason += "The PC model could not be checked: $($_.Exception.Message)"
 			$outObject.logging += $logFormatWithBlob -f $I7_7820HQ_CPU_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 			$outObject.logging += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 			$exitCode = 1
@@ -685,16 +724,16 @@ using System.Runtime.InteropServices;
 	#>Check if os version Windows 10 2004 or higher
 	$osCheckLog = ""
 	try {
-		$targetVersion = [version]"10.0.19041.0"
+		$targetVersion = [version]"10.0.19041" # No revision: Win32_OperatingSystem omits it, and 10.0.19041 -lt 10.0.19041.0
 		$os = Get-CimInstance -Class Win32_OperatingSystem
 		$version = [version]$os.Version
-		$osInfo = Get-ComputerInfo -Property 'OsName', 'OSDisplayVersion'
 		if ($null -ne $os) {
 			if ($version -ge $targetVersion) {
-				$osCheckLog = $logFormat -f $OS_VERSION_STRING, $OS_VERSION, "$($osInfo.OsName) - $($osInfo.OSDisplayVersion)", $PASS_STRING
+				$osCheckLog = $logFormat -f $OS_VERSION_STRING, $OS_VERSION, "$($os.Caption) - $($os.Version)", $PASS_STRING
 				UpdateReturnCode -ReturnCode 0
 			} else {
-				$osCheckLog = $logFormat -f $OS_VERSION_STRING, $OS_VERSION, "$($osInfo.OsName) - $($osInfo.OSDisplayVersion)", $FAIL_STRING
+				$osCheckLog = $logFormat -f $OS_VERSION_STRING, $OS_VERSION, "$($os.Caption) - $($os.Version)", $FAIL_STRING
+				$outObject.returnReason += "Windows version $($os.Version) is too old; Windows 10 version 2004 ($targetVersion) or later is required."
 				UpdateReturnCode -ReturnCode 1
 				$exitCode = 1
 			}
@@ -702,10 +741,12 @@ using System.Runtime.InteropServices;
 
 	} catch {
 		UpdateReturnCode -ReturnCode -1
+		$outObject.returnReason += "The Windows version could not be checked: $($_.Exception.Message)"
 		$osCheckLog += $logFormatWithBlob -f $OS_VERSION_STRING, $UNDETERMINED_STRING, $UNDETERMINED_CAPS_STRING
 		$osCheckLog += $logFormatException -f "$($_.Exception.GetType().Name) $($_.Exception.Message)"
 		$exitCode = 1
 	}
+	$outObject.logging += $osCheckLog
 
 	return $outObject
 
@@ -723,38 +764,44 @@ Write-Log -Message 'Checking for Administrator privileges...' -Level INFO
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
 	Write-Log -Message 'This script must be run as Administrator. Please re-launch from an elevated PowerShell prompt.' -Level ERROR
-	return # Stop execution
+	Exit-Script -Code 1
+	return
 }
 Write-Log -Message '  [PASS] Running as Administrator.' -Level INFO
 
-# 1b. Create Log Directory
-$UpgradeLogDir = 'C:\Temp\UpgradeLog'
+# 1b. Ensure the log directory exists (Write-Log normally creates it, but failure here is fatal)
 Write-Log -Message ('Ensuring log directory exists at {0}...' -f $UpgradeLogDir) -Level INFO
 try {
-	if (-not (Test-Path -Path $UpgradeLogDir -PathType Container)) {
-		New-Item -Path $UpgradeLogDir -ItemType Directory -Force -ErrorAction Stop | Out-Null
-		Write-Log -Message '  [PASS] Created log directory.' -Level INFO
-	} else {
-		Write-Log -Message '  [PASS] Log directory already exists.' -Level INFO
-	}
+	# Use the full path without a trailing backslash, since it is passed quoted to the installer
+	$UpgradeLogDir = (New-Item -Path $UpgradeLogDir -ItemType Directory -Force -ErrorAction Stop).FullName.TrimEnd('\')
+	if ($UpgradeLogDir -match '^[A-Za-z]:$') { $UpgradeLogDir += '\.' } # Keep a drive root absolute
+	Write-Log -Message '  [PASS] Log directory is available.' -Level INFO
 } catch {
 	Write-Log -Message ('Failed to create log directory at {0}. Error: {1}' -f $UpgradeLogDir, $_.Exception.Message) -Level ERROR
+	Exit-Script -Code 1
 	return
 }
 
 # 1c. Check for readiness
-Write-Log -Message 'Running Windows 11 readiness check...' -Level INFO
 if (-not $SkipReadinessCheck.IsPresent) {
+	Write-Log -Message 'Running Windows 11 readiness check...' -Level INFO
 	try {
 		$r = Test-Win11Readiness -ErrorAction Stop
-		if ($r.returnCode -ne 0) {
-			Write-Log -Message ('Hardware readiness check failed with code {0}. {1}' -f $r.returnCode, $r.returnReason) -Level ERROR
-			return
-		}
 	} catch {
 		Write-Log -Message ('The readiness check function (Test-Win11Readiness) failed to run. Error: {0}' -f $_.Exception.Message) -Level ERROR
+		Exit-Script -Code 1
 		return
 	}
+	Write-Log -Message ('  Details: {0}' -f ($r.logging -replace '\s*[\r\n]+\s*', ' ')) -Level INFO
+	if ($r.returnCode -ne 0) {
+		foreach ($Reason in $r.returnReason) {
+			Write-Log -Message ('  [FAIL] {0}' -f $Reason) -Level ERROR
+		}
+		Write-Log -Message ('This PC did not pass the Windows 11 readiness check: {0} problem(s) found (code {1}). Nothing was installed.' -f @($r.returnReason).Count, $r.returnCode) -Level ERROR
+		Exit-Script -Code 1
+		return
+	}
+	Write-Log -Message '  [PASS] Hardware readiness check passed.' -Level INFO
 } else {
 	Write-Log -Message '  [SKIP] -SkipReadinessCheck was specified. Skipping hardware readiness check.' -Level WARN
 }
@@ -762,29 +809,44 @@ if (-not $SkipReadinessCheck.IsPresent) {
 # 1d. Check for Windows SKU
 Write-Log -Message 'Checking for Windows Operating System SKU' -Level INFO
 if (-not $SkipSKUCheck.IsPresent) {
+	# Values are from the GetProductInfo documentation. Enterprise, LTSC and Server are deliberately excluded.
+	$AllowedSKUs = @(
+		98, 99, 100, 101 # Home N, Home China, Home Single Language, Home
+		48, 49           # Pro, Pro N
+		161, 162         # Pro for Workstations, Pro for Workstations N
+		121, 122         # Education, Education N
+	)
 	try {
-		if ((Get-CimInstance Win32_OperatingSystem).OperatingSystemSKU -in @(1..10)) {
-			Write-Log -Message 'Operating System SKU not in Typical Range' -Level ERROR
-			return
-		}
+		$OS = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop
 	} catch {
-		Write-Log -Message 'Checking Operating System SKU failed.' -Level ERROR
+		Write-Log -Message ('The Windows edition could not be checked. Use -SkipSKUCheck to override. Error: {0}' -f $_.Exception.Message) -Level ERROR
+		Exit-Script -Code 1
+		return
 	}
+	if ($OS.OperatingSystemSKU -notin $AllowedSKUs) {
+		Write-Log -Message ('This Windows edition is not allowed: {0} (SKU {1}). Allowed editions are Home, Pro, Pro for Workstations and Education. Use -SkipSKUCheck to override.' -f $OS.Caption, $OS.OperatingSystemSKU) -Level ERROR
+		Exit-Script -Code 1
+		return
+	}
+	Write-Log -Message ('  [PASS] Operating System SKU {0} ({1}).' -f $OS.OperatingSystemSKU, $OS.Caption) -Level INFO
 } else {
 	Write-Log -Message '  [SKIP] -SkipSKUCheck was specified. Skipping.' -Level WARN
 }
 
-# 1e. Check for WIndows ESU License
+# 1e. Check for Windows ESU License
 Write-Log -Message 'Checking for Windows 10 Extended Security Updates License' -Level INFO
 if (-not $SkipESUCheck.IsPresent) {
 	try {
-		$licenseProduct = Get-CimInstance -ClassName SoftwareLicensingProduct -Property ("ID", "ApplicationId", "PartialProductKey", "LicenseIsAddon", "Description", "Name", "LicenseStatus", "VLActivationTypeEnabled") -Filter 'PartialProductKey <> null AND ApplicationId = "55c92734-d682-4d71-983e-d6ec3f16059f"' | Where-Object { ($_.Name -match 'ESU') -and ($_.LicenseStatus -eq 1) }
+		$licenseProduct = Get-CimInstance -ClassName SoftwareLicensingProduct -Property ("ID", "ApplicationId", "PartialProductKey", "LicenseIsAddon", "Description", "Name", "LicenseStatus", "VLActivationTypeEnabled") -Filter 'PartialProductKey <> null AND ApplicationId = "55c92734-d682-4d71-983e-d6ec3f16059f"' -ErrorAction Stop | Where-Object { ($_.Name -match 'ESU') -and ($_.LicenseStatus -eq 1) }
 		if ($null -ne $licenseProduct) {
-			Write-Log -Message ('Windows ESU License ID: {0}' -f $licenseProduct.ID) -Level ERROR
+			Write-Log -Message ('This PC has an active Windows 10 Extended Security Updates (ESU) license, which blocks the upgrade. Use -SkipESUCheck to override. License ID: {0}' -f (@($licenseProduct).ID -join ', ')) -Level ERROR
+			Exit-Script -Code 1
 			return
 		}
 	} catch {
-		Write-Log -Message 'Checking Operating System ESU failed.' -Level ERROR
+		Write-Log -Message ('The Windows 10 ESU license could not be checked. Use -SkipESUCheck to override. Error: {0}' -f $_.Exception.Message) -Level ERROR
+		Exit-Script -Code 1
+		return
 	}
 } else {
 	Write-Log -Message '  [SKIP] -SkipESUCheck was specified. Skipping.' -Level WARN
@@ -800,16 +862,17 @@ try {
 	$installerName = Resolve-UrlFinalFileName -Url $downloadUrl -ErrorAction Stop
 	if (-not $installerName) {
 		Write-Log -Message 'Could not resolve the installer filename from the URL.' -Level ERROR
+		Exit-Script -Code 1
 		return
 	}
-	$MachineTempDir = [System.Environment]::GetEnvironmentVariable('TEMP', 'Machine')
-	if ([string]::IsNullOrWhiteSpace($MachineTempDir) -or -not (Test-Path -Path $MachineTempDir)) {
-		$MachineTempDir = [System.IO.Path]::GetTempPath()
-	}
-	$localInstallerPath = Join-Path -Path $MachineTempDir -ChildPath $installerName
+	# Standard users can read but not write here, so the installer cannot be replaced before it is run elevated
+	$InstallerDir = Join-Path -Path $env:ProgramFiles -ChildPath 'Upgrade-Windows11'
+	New-Item -Path $InstallerDir -ItemType Directory -Force -ErrorAction Stop | Out-Null
+	$localInstallerPath = Join-Path -Path $InstallerDir -ChildPath $installerName
 	Write-Log -Message ('  [PASS] Resolved filename: {0}. Target path: {1}' -f $installerName, $localInstallerPath) -Level INFO
 } catch {
-	Write-Log -Message ('The filename resolver function (Resolve-UrlFinalFileName) failed. Error: {0}' -f $_.Exception.Message) -Level ERROR
+	Write-Log -Message ('Failed to resolve the installer filename or create its folder. Error: {0}' -f $_.Exception.Message) -Level ERROR
+	Exit-Script -Code 1
 	return
 }
 
@@ -823,23 +886,22 @@ try {
 	Write-Log -Message '  [PASS] Download complete.' -Level INFO
 } catch {
 	Write-Log -Message ('Failed to download file. Error: {0}' -f $_.Exception.Message) -Level ERROR
+	Exit-Script -Code 1
 	return
 } finally {
 	if ($webClient) { $webClient.Dispose() }
 }
 
-# 2c. Set file permissions
-Write-Log -Message ('  Setting ''ReadAndExecute'' permissions for ''Everyone'' on ''{0}''...' -f $localInstallerPath) -Level INFO
-try {
-	$acl = Get-Acl -Path $localInstallerPath
-	$rule = New-Object System.Security.AccessControl.FileSystemAccessRule('Authenticated Users', 'ReadAndExecute', 'Allow')
-	$acl.AddAccessRule($rule)
-	Set-Acl -Path $localInstallerPath -AclObject $acl -ErrorAction Stop
-	Write-Log -Message '  Permissions set successfully.' -Level INFO
-} catch {
-	# Non-fatal error. Warn the user and continue.
-	Write-Log -Message ('  Could not set file permissions. The script will still attempt to run the installer. Error: {0}' -f $_.Exception.Message) -Level WARN
+# 2c. Verify that the installer is signed by Microsoft
+Write-Log -Message 'Verifying installer signature...' -Level INFO
+$Sig = Get-AuthenticodeSignature -LiteralPath $localInstallerPath
+if (($Sig.Status -ne 'Valid') -or ($Sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation')) {
+	Write-Log -Message ('Authenticode signature check failed for {0} ({1}). Refusing to use it.' -f $localInstallerPath, $Sig.Status) -Level ERROR
+	Remove-Item -LiteralPath $localInstallerPath -Force -ErrorAction SilentlyContinue
+	Exit-Script -Code 1
+	return
 }
+Write-Log -Message '  [PASS] Installer is signed by Microsoft.' -Level INFO
 
 # === 3. EXECUTION / SHORTCUT CREATION ===
 Write-Log -Message 'Processing execution step...' -Level INFO
@@ -855,20 +917,20 @@ if ($UpgradeNow.IsPresent) {
 	try {
 		$process = Start-Process -FilePath $localInstallerPath -ArgumentList $arguments -Wait -PassThru -ErrorAction Stop
 
-		Write-Log -Message ('  [PASS] Upgrade process finished with Exit Code: {0}.' -f $process.ExitCode) -Level INFO
-
 		if ($process.ExitCode -ne 0) {
-			Write-Log -Message ('The installer exited with a non-zero code. Check logs in {0} for details.' -f $UpgradeLogDir) -Level WARN
-		} else {
-			Write-Log -Message 'Upgrade process completed successfully. A restart will be required.' -Level INFO
+			Write-Log -Message ('The installer exited with code {0}. Check logs in {1} for details.' -f $process.ExitCode, $UpgradeLogDir) -Level ERROR
+			Exit-Script -Code $process.ExitCode
+			return
 		}
+		Write-Log -Message '  [PASS] The installer exited with code 0. The upgrade may still be running, and a restart is needed to finish it.' -Level INFO
 	} catch {
 		Write-Log -Message ('Failed to start the installer process. Error: {0}' -f $_.Exception.Message) -Level ERROR
+		Exit-Script -Code 1
 		return
 	}
 } else {
 	Write-Log -Message '  Action: -UpgradeNow not specified. Creating desktop shortcut...' -Level INFO
-	$shortcutPath = 'C:\Users\Public\Desktop\Upgrade Windows.lnk'
+	$shortcutPath = Join-Path -Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) -ChildPath 'Upgrade Windows.lnk'
 	try {
 		# Use WScript.Shell to create the shortcut
 		$shell = New-Object -ComObject WScript.Shell
@@ -886,9 +948,11 @@ if ($UpgradeNow.IsPresent) {
 		Write-Log -Message 'Run the ''Upgrade Windows'' shortcut to begin the upgrade.' -Level INFO
 	} catch {
 		Write-Log -Message ('Failed to create shortcut. Error: {0}' -f $_.Exception.Message) -Level ERROR
+		Exit-Script -Code 1
 		return
 	}
 }
 
 Write-Log -Message 'Windows 11 Upgrade Orchestration Finished.' -Level INFO
+Exit-Script -Code 0
 
