@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-30
+
+### Microsoft Windows 10
+
+* 2026-12 Cumulative Update for .NET Framework 4.8 for Windows 10 Version 1607 for x64 (KB5137295)
+
+### Microsoft Windows 10
+
+* Microsoft .NET Framework 4.8 for Windows 10 Version 1803 for x64 (KB4486153)
+
+### Microsoft Windows Server 2016
+
+* 2026-12 Cumulative Update for .NET Framework 4.8 for Windows Server 2016 for x64 (KB5137295)
+
+
 ## 2026-12-23
 
 ### Microsoft Windows 10
